@@ -102,6 +102,7 @@ alter table public.team_profiles enable row level security;
 drop policy if exists "Verified profiles and owners can view team profiles" on public.team_profiles;
 drop policy if exists "Authorized representatives can submit team profiles" on public.team_profiles;
 drop policy if exists "Representatives can edit pending team profiles" on public.team_profiles;
+drop policy if exists "Representatives can resubmit team profiles for review" on public.team_profiles;
 
 create policy "Verified profiles and owners can view team profiles"
   on public.team_profiles for select
