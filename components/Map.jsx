@@ -143,43 +143,51 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
       if (!Number.isFinite(team.lat) || !Number.isFinite(team.lng)) {
         return;
       }
-      const marker = L.marker([team.lat, team.lng], { icon }).addTo(map);
-      const name = escapeHtml(team.name);
-      const number = escapeHtml(team.team_number || "");
-      const description = escapeHtml(team.description);
-      const address = escapeHtml(team.address);
-      const rawContact = team.user_id ? "" : String(team.apply_link || "").trim();
-      const normalizedContact = normalizeUrl(rawContact);
-      const safeContactUrl = normalizedContact ? escapeHtml(normalizedContact) : null;
-      const safeContact = escapeHtml(rawContact);
-      const accent = accentRef.current || "#e10600";
-      const teamLabel = number ? `${name} #${number}` : name;
-      let contactMarkup = "";
-      if (rawContact) {
-        if (safeContactUrl) {
-          const linkRel = team.user_id
-            ? "ugc nofollow noopener noreferrer"
-            : "noopener noreferrer";
-          contactMarkup = `<a href="${safeContactUrl}" target="_blank" rel="${linkRel}" style="color: ${accent}; font-weight: 600;">Team website or public link</a>`;
-        } else if (isEmail(rawContact)) {
-          contactMarkup = `<a href="mailto:${escapeHtml(rawContact)}" style="color: ${accent}; font-weight: 600;">Email team</a>`;
-        } else if (isPhoneLike(rawContact)) {
-          const digits = rawContact.replace(/[^+0-9]/g, "");
-          contactMarkup = `<a href="tel:${digits}" style="color: ${accent}; font-weight: 600;">Call or text</a>`;
-        } else {
-          const label = detectContactLabel(rawContact) || "Contact";
-          contactMarkup = `<span style="display:block; color: ${accent}; font-weight: 600;">${label}: ${safeContact}</span>`;
-        }
+
+      if (team.kind === "region") {
+        const marker = L.circleMarker([team.lat, team.lng], {
+          radius: Math.min(20, 8 + Math.log2(Math.max(1, team.count)) * 2),
+          color: accentRef.current,
+          fillColor: accentRef.current,
+          fillOpacity: 0.55,
+          weight: 2,
+        }).addTo(map);
+        const label = escapeHtml(team.label || team.country || "Region");
+        const precision = escapeHtml(team.precision || "regional");
+        const count = Number(team.count) || 0;
+        const href = typeof team.href === "string" && team.href.startsWith("/")
+          ? escapeHtml(team.href)
+          : "/teams";
+        marker.bindPopup(
+          `<div style="font-family: 'Space Grotesk', sans-serif; min-width: 190px;">
+            <strong style="display:block; margin-bottom:5px;">${label}</strong>
+            <span style="display:block; margin-bottom:6px;">${count.toLocaleString()} team records</span>
+            <small style="display:block; color:#b2b6bf; margin-bottom:8px;">Approximate ${precision} center; not an exact team address.</small>
+            <a href="${href}" style="color:${accentRef.current}; font-weight:600;">Browse teams in this region</a>
+          </div>`
+        );
+        markersRef.current.set(team.id, marker);
+        return;
       }
+
+      const marker = L.marker([team.lat, team.lng], { icon }).addTo(map);
+      const name = escapeHtml(team.name || "FTC team");
+      const number = escapeHtml(team.teamNumber || "");
+      const location = escapeHtml(team.location || "");
+      const href = typeof team.href === "string" && team.href.startsWith("/")
+        ? escapeHtml(team.href)
+        : "/teams";
+      const website = normalizeUrl(String(team.website || ""));
+      const websiteMarkup = website
+        ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="color:${accentRef.current}; font-weight:600;">Team website ↗</a>`
+        : "";
       marker.bindPopup(
-        `
-          <div style="font-family: 'Space Grotesk', sans-serif; min-width: 200px;">
-            <strong style="display:block; margin-bottom: 4px;">${teamLabel}</strong>
-            <span style="display:block; color: #b2b6bf; margin-bottom: 6px;">${description}</span>
-            <span style="display:block; font-size: 0.85rem; margin-bottom: 6px;">${address}</span>
-            ${contactMarkup}
-          </div>
-        `
+        `<div style="font-family: 'Space Grotesk', sans-serif; min-width: 190px;">
+          <strong style="display:block; margin-bottom:4px;">${name}${number ? " #" + number : ""}</strong>
+          <span style="display:block; color:#b2b6bf; margin-bottom:7px;">${location}</span>
+          <a href="${href}" style="color:${accentRef.current}; font-weight:600;">View team profile</a>
+          ${websiteMarkup}
+        </div>`
       );
       markersRef.current.set(team.id, marker);
     });
