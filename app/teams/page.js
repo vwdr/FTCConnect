@@ -3,6 +3,7 @@ import {
   getDirectoryRegionGroups,
   getDirectoryTeams,
   getTeamPlace,
+  getSafeTeamUrl,
   getVerifiedTeamProfiles,
 } from "@/lib/publicTeams";
 import { SITE_URL } from "@/lib/site";
@@ -64,6 +65,8 @@ export default async function TeamsDirectoryPage() {
       rookieYear: team.rookieYear || null,
       source: team.source || "Community listing",
       isOfficialRecord: Boolean(team.isOfficialRecord),
+      publicEmail: /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profilesByNumber.get(String(team.team_number))?.public_email || "") ? profilesByNumber.get(String(team.team_number)).public_email : "",
+      contactFormUrl: getSafeTeamUrl(profilesByNumber.get(String(team.team_number))?.contact_form_url),
       recruitmentStatus: profilesByNumber.get(String(team.team_number))?.recruitment_status || "not_listed",
       seekingMentors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_mentors),
       seekingSponsors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_sponsors),
