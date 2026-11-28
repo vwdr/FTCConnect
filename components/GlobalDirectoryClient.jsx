@@ -201,10 +201,10 @@ export default function GlobalDirectoryClient({
                     Team profile
                   </Link>
                   {team.website ? (
-                    <a href={team.website} target="_blank" rel="noopener noreferrer">
-                      Website ↗
-                    </a>
+                    <a href={team.website} target="_blank" rel="noopener noreferrer">Website ↗</a>
                   ) : null}
+                  {team.publicEmail ? <a href={"mailto:" + team.publicEmail}>Email team</a> : null}
+                  {team.contactFormUrl ? <a href={team.contactFormUrl} target="_blank" rel="noopener noreferrer">Contact form ↗</a> : null}
                 </div>
               </article>
             ))}
