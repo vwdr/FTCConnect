@@ -38,7 +38,7 @@ A team representative can claim a profile and submit:
 
 Submitted details are private until manually verified. The representative must attest that they are authorized to publish the details and that the channels are approved for public use. Do not publish students' personal phone numbers, email addresses, home addresses, or private social accounts.
 
-To enable this feature, run the latest supabase.sql in the Supabase SQL Editor. Claims are stored in public.team_profiles with verification_status='pending'. Review a claim before setting verification_status='verified' and verified_at=now() in Supabase. Only verified profiles are publicly readable.
+To enable this feature, run the latest supabase.sql in the Supabase SQL Editor. Claims are stored in public.team_profiles with verification_status='pending'. Review a claim before setting verification_status='verified' and verified_at=now() in Supabase. Only verified profiles are publicly readable. If a representative resubmits an approved profile, it returns to pending review and is hidden until reapproved.
 
 ## Local development
 
