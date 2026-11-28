@@ -64,15 +64,6 @@ function ExternalLink({ href, label }) {
   );
 }
 
-function ContactLink({ href, label }) {
-  const safeHref = getSafeTeamUrl(href);
-  if (!safeHref) return null;
-  return (
-    <a href={safeHref} target="_blank" rel="noopener noreferrer">
-      {label}
-    </a>
-  );
-}
 
 export default async function TeamProfilePage({ params }) {
   const result = await getProfile(params);
