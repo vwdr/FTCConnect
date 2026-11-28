@@ -28,10 +28,10 @@ export default async function CommunityPage() {
     .map((profile) => ({ ...profile, team: teamsByNumber.get(String(profile.team_number)) }));
 
   const categories = [
-    { title: "Accepting new members", description: "Teams that have said they are currently recruiting.", matches: opportunities.filter((p) => p.recruitment_status === "accepting") },
-    { title: "Seeking mentors", description: "Teams looking for adult volunteers with technical or organizational experience.", matches: opportunities.filter((p) => p.seeking_mentors) },
-    { title: "Seeking sponsors", description: "Teams interested in connecting with organizations that can support their program.", matches: opportunities.filter((p) => p.seeking_sponsors) },
-    { title: "Open to collaboration", description: "Teams open to sharing resources, arranging visits, or connecting with other teams.", matches: opportunities.filter((p) => p.open_to_collaboration) },
+    { key: "recruitment", title: "Accepting new members", description: "Teams that have said they are currently recruiting.", matches: opportunities.filter((p) => p.recruitment_status === "accepting") },
+    { key: "mentors", title: "Seeking mentors", description: "Teams looking for adult volunteers with technical or organizational experience.", matches: opportunities.filter((p) => p.seeking_mentors) },
+    { key: "sponsors", title: "Seeking sponsors", description: "Teams interested in connecting with organizations that can support their program.", matches: opportunities.filter((p) => p.seeking_sponsors) },
+    { key: "collaboration", title: "Open to collaboration", description: "Teams open to sharing resources, arranging visits, or connecting with other teams.", matches: opportunities.filter((p) => p.open_to_collaboration) },
   ];
 
   return (
@@ -59,6 +59,26 @@ export default async function CommunityPage() {
                   <h3><Link href={"/teams/" + encodeURIComponent(profile.team_number)}>{teamName}</Link></h3>
                   {location ? <p className="global-team-location">{location}</p> : null}
                   {profile.public_description ? <p>{profile.public_description}</p> : null}
+                  {category.key === "recruitment" && profile.recruitment_details ? <p><strong>Recruitment:</strong> {profile.recruitment_details}</p> : null}
+                  {category.key === "mentors" ? (
+                    <>
+                      {profile.mentor_skills?.length ? <p><strong>Helpful experience:</strong> {profile.mentor_skills.join(" · ")}</p> : null}
+                      {profile.mentor_details ? <p>{profile.mentor_details}</p> : null}
+                    </>
+                  ) : null}
+                  {category.key === "sponsors" ? (
+                    <>
+                      {profile.sponsor_needs?.length ? <p><strong>Support requested:</strong> {profile.sponsor_needs.join(" · ")}</p> : null}
+                      {profile.sponsor_details ? <p>{profile.sponsor_details}</p> : null}
+                    </>
+                  ) : null}
+                  {category.key === "collaboration" ? (
+                    <>
+                      {profile.collaboration_interests?.length ? <p><strong>Interested in:</strong> {profile.collaboration_interests.join(" · ")}</p> : null}
+                      {profile.collaboration_details ? <p>{profile.collaboration_details}</p> : null}
+                    </>
+                  ) : null}
+                  {profile.team_offers?.length ? <p><strong>Can offer:</strong> {profile.team_offers.join(" · ")}</p> : null}
                   <Link className="global-team-profile-link" href={"/teams/" + encodeURIComponent(profile.team_number)}>View team profile and contact details</Link>
                 </article>
               );
