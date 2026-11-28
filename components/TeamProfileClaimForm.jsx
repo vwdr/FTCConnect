@@ -401,7 +401,7 @@ export default function TeamProfileClaimForm({ teamNumber, teamName }) {
         </label>
 
         <p className="team-contact-safety">
-          Do not submit students' personal email addresses, phone numbers, home addresses, or private social accounts.
+          Do not submit students&apos; personal email addresses, phone numbers, home addresses, or private social accounts.
           Contact details are not displayed until the team profile is manually verified.
         </p>
         {status ? <p className="form-note">{status}</p> : null}
