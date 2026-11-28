@@ -5,11 +5,11 @@ import { SITE_URL } from "@/lib/site";
 export const revalidate = 1800;
 export const metadata = {
   title: "FTC Robotics Community Opportunities | FTCConnect",
-  description: "Find FIRST Tech Challenge teams that are accepting members, seeking mentors or sponsors, or open to collaboration with other robotics programs.",
+  description: "Find FIRST Tech Challenge teams that are recruiting, seeking mentors or sponsors, open to collaboration, or offering resources to other robotics programs.",
   alternates: { canonical: "/community" },
   openGraph: {
     title: "FTC Robotics Community Opportunities | FTCConnect",
-    description: "Connect with FTC teams that have published recruitment, mentorship, sponsorship, and collaboration opportunities.",
+    description: "Connect with FTC teams that have published recruitment, mentorship, sponsorship, collaboration, and peer-support opportunities.",
     url: SITE_URL + "/community",
     type: "website",
   },
