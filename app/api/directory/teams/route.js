@@ -2,19 +2,21 @@ import { NextResponse } from "next/server";
 import {
   getDirectoryRegionGroups,
   getDirectoryTeams,
+  getTeamPlace,
 } from "@/lib/publicTeams";
 
 export const runtime = "nodejs";
 
 function publicTeam(team) {
+  const place = getTeamPlace(team);
   return {
     team_number: String(team.team_number),
     name: team.name,
     schoolName: team.schoolName || "",
     sponsors: Array.isArray(team.sponsors) ? team.sponsors : [],
-    city: team.city || "",
-    state: team.state || "",
-    country: team.country || "",
+    city: place.city || "",
+    state: place.state || "",
+    country: place.country || "",
     address: team.address || "",
     website: team.website || "",
     rookieYear: team.rookieYear || null,
@@ -52,6 +54,7 @@ export async function GET(request) {
       team.city,
       team.state,
       team.country,
+      team.address,
       ...(team.sponsors || []),
     ]
       .filter(Boolean)
