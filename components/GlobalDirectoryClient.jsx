@@ -6,7 +6,7 @@ import Link from "next/link";
 const PAGE_SIZE = 36;
 
 function teamLocation(team) {
-  return [team.city, team.state, team.country].filter(Boolean).join(", ") || "Location not listed";
+  return [team.city, team.state, team.country].filter(Boolean).join(", ") || team.address || "Location not listed";
 }
 
 export default function GlobalDirectoryClient({
