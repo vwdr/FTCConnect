@@ -42,7 +42,7 @@ const geocodeAddress = async (address) => {
 
 export default function HomeClient({ initialTeams = [] }) {
   const [teams, setTeams] = useState(initialTeams);
-  const [mapStatus, setMapStatus] = useState("Drop in to see FTC teams near you.");
+  const [mapStatus, setMapStatus] = useState("Explore mapped FTC teams and search the global directory.");
   const [userLocation, setUserLocation] = useState(null);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -95,8 +95,8 @@ export default function HomeClient({ initialTeams = [] }) {
     setTeams(normalized);
     setMapStatus(
       normalized.length
-        ? `Showing ${normalized.length} teams on the map.`
-        : "No teams on the map yet."
+        ? `Showing ${normalized.length} teams with mapped locations. Search the global directory for more.`
+        : "No mapped teams listed yet. Search the global directory for teams worldwide."
     );
   }, [supabase]);
 
@@ -387,7 +387,7 @@ export default function HomeClient({ initialTeams = [] }) {
           </button>
           <p className="eyebrow">Powered by Ninjabotics</p>
           <h1>FTCConnect</h1>
-          <p className="subtitle">Find and connect with FTC teams in your area.</p>
+          <p className="subtitle">Discover FIRST Tech Challenge teams around the world.</p>
           {isSignedIn && session?.user?.email ? (
             <p className="status-line">Signed in as {session.user.email}</p>
           ) : null}
@@ -399,6 +399,7 @@ export default function HomeClient({ initialTeams = [] }) {
         </section>
 
         <div className="cta-row">
+          <a className="btn primary" href="/teams">Search global directory</a>
           <button className="btn ghost" onClick={handleLocate}>
             Use my location
           </button>
@@ -410,20 +411,19 @@ export default function HomeClient({ initialTeams = [] }) {
         <section className="directory-intro" aria-labelledby="directory-heading">
           <div className="directory-copy">
             <p className="eyebrow">FIRST Tech Challenge team directory</p>
-            <h2 id="directory-heading">Discover FIRST Tech Challenge teams near you</h2>
+            <h2 id="directory-heading">Discover FIRST Tech Challenge teams worldwide</h2>
             <p>
               FTCConnect is a community-built directory that helps students, families, mentors,
               and coaches discover FIRST Tech Challenge (FTC) robotics teams and connect with
               their local robotics community.
             </p>
             <p>
-              Browse public team listings, explore teams by location, and add your team's public
-              information to the FTCConnect community map.
+              Search teams by number, name, school, country, state, or province. Explore team profiles and find verified recruitment, mentorship, sponsorship, and collaboration opportunities.
             </p>
             <a className="btn primary" href="/teams">Explore the FTC team directory</a>
           </div>
           <div className="directory-featured">
-            <h3>New Jersey FTC teams</h3>
+            <h3>Featured team listings</h3>
             {initialTeams.length ? (
               <ul>
                 {initialTeams.slice(0, 8).map((team) => (
@@ -456,15 +456,13 @@ export default function HomeClient({ initialTeams = [] }) {
           <div>
             <h3>How can I find an FTC team?</h3>
             <p>
-              Explore the FTCConnect directory to browse public team listings and find teams
-              in your area.
+              Search the global FTCConnect directory by team number, school, country, state, or province.
             </p>
           </div>
           <div>
             <h3>How can my team be listed?</h3>
             <p>
-              Select “Link your team” to sign in and submit your team's public listing to the
-              FTCConnect map.
+              Find your team profile in the global directory, then claim it to publish verified contact channels and opportunities.
             </p>
           </div>
         </section>
@@ -475,7 +473,8 @@ export default function HomeClient({ initialTeams = [] }) {
         </p>
         <p className="site-footer-links">
           <a href="/about">About FTCConnect and its data sources</a>
-          <a href="/teams">Browse the FTC team directory</a>
+          <a href="/teams">Search the global team directory</a>
+          <a href="/community">Community opportunities</a>
         </p>
 
         {isSignedIn ? (
