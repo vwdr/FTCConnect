@@ -30,23 +30,6 @@ const normalizeUrl = (value) => {
     return null;
   }
 };
-const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const isPhoneLike = (value) => /[0-9]/.test(value) && /^[+()0-9\s.-]+$/.test(value);
-const detectContactLabel = (value) => {
-  const lower = value.toLowerCase();
-  if (lower.includes("discord")) return "Discord";
-  if (lower.includes("slack")) return "Slack";
-  if (lower.includes("twitter") || lower.includes("x.com")) return "Twitter/X";
-  if (lower.includes("instagram") || lower.includes("insta")) return "Instagram";
-  if (lower.includes("facebook") || lower.includes("fb.com")) return "Facebook";
-  if (lower.includes("github")) return "GitHub";
-  if (lower.includes("linkedin")) return "LinkedIn";
-  if (lower.includes("telegram") || lower.includes("t.me")) return "Telegram";
-  if (lower.includes("whatsapp")) return "WhatsApp";
-  if (lower.includes("snapchat")) return "Snapchat";
-  return null;
-};
-
 export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15 }) {
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
