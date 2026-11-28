@@ -23,6 +23,7 @@ export const metadata = {
 export default async function Home() {
   const [teams, directoryTeams] = await Promise.all([getPublicTeams(), getDirectoryTeams()]);
   const mapData = buildTeamMapPoints(directoryTeams);
+  console.info("[FTCConnect] Homepage map coverage", mapData.summary);
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
