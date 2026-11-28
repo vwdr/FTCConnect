@@ -1,29 +1,79 @@
 import Link from "next/link";
-import { getPublicTeams, getTeamLocation } from "@/lib/publicTeams";
+import {
+  getIndexableTeams,
+  getPublicTeams,
+  getNewJerseyCityGroups,
+  getNewJerseyTeams,
+  getTeamLocation,
+  getTeamState,
+} from "@/lib/publicTeams";
+import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "New Jersey FTC Team Directory",
+  title: "FTC Team Directory | New Jersey and Nearby Teams",
   description:
-    "Browse New Jersey FIRST Tech Challenge (FTC) robotics teams. Explore public team profiles by team number, name, and location with FTCConnect.",
+    "Find FIRST Tech Challenge robotics teams in New Jersey and nearby communities. Browse team directories by state and city with FTCConnect.",
   alternates: {
     canonical: "/teams",
   },
   openGraph: {
-    title: "New Jersey FTC Team Directory | FTCConnect",
+    title: "FTC Team Directory | FTCConnect",
     description:
-      "Browse public New Jersey FIRST Tech Challenge team listings and discover robotics teams in your community.",
-    url: "https://ftcconnect.vercel.app/teams",
+      "Explore New Jersey FTC teams, compare nearby team listings, and find public team profiles by location.",
+    url: SITE_URL + "/teams",
     type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "FTC Team Directory | FTCConnect",
+    description:
+      "Explore New Jersey FTC teams and nearby public team listings by location.",
   },
 };
 
 export default async function TeamsDirectoryPage() {
-  const teams = await getPublicTeams();
+  const [teams, indexableTeams] = await Promise.all([getPublicTeams(), getIndexableTeams()]);
+  const newJerseyTeams = getNewJerseyTeams(indexableTeams);
+  const cityGroups = getNewJerseyCityGroups(newJerseyTeams);
+  const nearbyTeams = teams.filter((team) => getTeamState(team.address) !== "New Jersey");
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "FTC Team Directory | New Jersey and Nearby Teams",
+    description:
+      "A regional directory for discovering FIRST Tech Challenge robotics teams in New Jersey and nearby communities.",
+    url: SITE_URL + "/teams",
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "New Jersey FTC team directory",
+          url: SITE_URL + "/teams/new-jersey",
+        },
+        ...nearbyTeams.map((team, index) => ({
+          "@type": "ListItem",
+          position: index + 2,
+          name: team.name + " (Team #" + team.team_number + ")",
+          url: SITE_URL + "/teams/" + encodeURIComponent(team.team_number),
+        })),
+      ],
+    },
+  };
 
   return (
     <main className="directory-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
+
       <nav className="directory-breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">FTCConnect</Link>
         <span aria-hidden="true">/</span>
@@ -32,49 +82,85 @@ export default async function TeamsDirectoryPage() {
 
       <header className="directory-header">
         <p className="eyebrow">FTCConnect team directory</p>
-        <h1>New Jersey FIRST Tech Challenge Teams</h1>
+        <h1>Find FTC Teams in New Jersey and Nearby Areas</h1>
         <p>
-          Explore public FIRST Tech Challenge robotics team listings across New Jersey.
-          Find a team's number, learn about its program, and follow its public website or profile.
-        </p>
-        <p className="directory-count">
-          {teams.length} {teams.length === 1 ? "team listing" : "team listings"}
+          Browse public FIRST Tech Challenge robotics team listings by location. FTCConnect
+          currently has its strongest directory coverage in New Jersey, with a small number
+          of nearby regional listings.
         </p>
       </header>
 
-      {teams.length ? (
-        <section className="team-grid" aria-label="New Jersey FTC teams">
-          {teams.map((team) => (
-            <article className="team-card" key={team.id}>
-              <p className="team-card-kicker">FIRST Tech Challenge</p>
-              <h2>
-                <Link href={"/teams/" + encodeURIComponent(team.team_number)}>
-                  {team.name}
+      <section className="location-grid" aria-label="Team directories by location">
+        <article className="location-card">
+          <p className="eyebrow">Largest directory</p>
+          <h2>New Jersey FTC Teams</h2>
+          <p>
+            Explore {newJerseyTeams.length} curated public team listings across{" "}
+            {new Set(newJerseyTeams.map((team) => getTeamLocation(team.address))).size} New Jersey
+            communities. Compare team numbers, school affiliations, locations, and program details.
+          </p>
+          <Link className="btn primary" href="/teams/new-jersey">
+            Browse New Jersey teams
+          </Link>
+          {cityGroups.length ? (
+            <div className="location-pill-list" aria-label="New Jersey city directories">
+              {cityGroups.map((group) => (
+                <Link
+                  className="location-pill"
+                  href={"/teams/new-jersey/" + group.slug}
+                  key={group.slug}
+                >
+                  {group.city} ({group.teams.length})
                 </Link>
-              </h2>
-              <p className="team-number">Team #{team.team_number}</p>
-              <p className="team-location">{getTeamLocation(team.address)}</p>
-              <p className="team-description">{team.description}</p>
-              <Link
-                className="team-card-link"
-                href={"/teams/" + encodeURIComponent(team.team_number)}
-              >
-                View team profile
-              </Link>
-            </article>
-          ))}
-        </section>
-      ) : (
-        <p className="directory-empty">
-          Team listings are temporarily unavailable. Please return to the homepage and try again.
-        </p>
-      )}
+              ))}
+            </div>
+          ) : null}
+        </article>
 
-      <p className="directory-note">
-        FTCConnect is an independent community directory and is not an official FIRST website
-        or affiliated with FIRST. Team details may change; contact a team directly to confirm
-        its current information.
-      </p>
+        <article className="location-card">
+          <p className="eyebrow">Nearby regional listings</p>
+          <h2>Teams Outside New Jersey</h2>
+          {nearbyTeams.length ? (
+            <>
+              <p>
+                These additional public listings are currently outside New Jersey. Coverage in
+                other states is limited and is not yet a complete statewide directory.
+              </p>
+              <ul className="location-team-list">
+                {nearbyTeams.map((team) => (
+                  <li key={team.id}>
+                    <Link
+                      href={"/teams/" + encodeURIComponent(team.team_number)}
+                      rel={team.user_id ? "ugc nofollow" : undefined}
+                    >
+                      {team.name} (Team #{team.team_number})
+                    </Link>
+                    <span>{getTeamLocation(team.address)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p>Additional nearby regional listings will appear here as the directory expands.</p>
+          )}
+        </article>
+      </section>
+
+      <section className="directory-section">
+        <h2>How FTCConnect helps you find a team</h2>
+        <p>
+          Start with the New Jersey directory to browse teams across the state, or choose a city
+          directory to compare teams in communities with several public listings. Each team
+          profile includes its team number, location, and available program information.
+        </p>
+        <p>
+          FTCConnect is an independent community directory. It is not an official FIRST website
+          and is not affiliated with FIRST or FTCScout.
+        </p>
+        <Link className="directory-all-link" href="/about">
+          Learn how team information is sourced
+        </Link>
+      </section>
     </main>
   );
 }
