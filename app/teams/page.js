@@ -2,6 +2,7 @@ import GlobalDirectoryClient from "@/components/GlobalDirectoryClient";
 import {
   getDirectoryRegionGroups,
   getDirectoryTeams,
+  getTeamPlace,
 } from "@/lib/publicTeams";
 import { SITE_URL } from "@/lib/site";
 
@@ -41,20 +42,23 @@ export default async function TeamsDirectoryPage() {
       String(a.team_number).localeCompare(String(b.team_number), undefined, { numeric: true })
     )
     .slice(0, 36)
-    .map((team) => ({
+    .map((team) => {
+      const place = getTeamPlace(team);
+      return {
       team_number: String(team.team_number),
       name: team.name,
       schoolName: team.schoolName || "",
       sponsors: team.sponsors || [],
-      city: team.city || "",
-      state: team.state || "",
-      country: team.country || "",
+      city: place.city || "",
+      state: place.state || "",
+      country: place.country || "",
       address: team.address || "",
       website: team.website || "",
       rookieYear: team.rookieYear || null,
       source: team.source || "Community listing",
       isOfficialRecord: Boolean(team.isOfficialRecord),
-    }));
+    };
+    });
 
   const structuredData = {
     "@context": "https://schema.org",
