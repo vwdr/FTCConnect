@@ -492,6 +492,7 @@ export default function HomeClient({ initialTeams = [] }) {
                         {team.name} {team.team_number ? `#${team.team_number}` : ""}
                       </h3>
                       <span>{team.address}</span>
+                      <p><a href={"/teams/" + encodeURIComponent(team.team_number)}>View profile / add verified contacts</a></p>
                     </div>
                     <button
                       className="btn ghost"
