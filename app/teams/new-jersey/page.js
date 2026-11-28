@@ -32,21 +32,33 @@ export default async function NewJerseyTeamsPage() {
 
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: "New Jersey FIRST Tech Challenge Team Directory",
-    description:
-      "A directory of public FIRST Tech Challenge robotics team listings across New Jersey.",
-    url: SITE_URL + "/teams/new-jersey",
-    mainEntity: {
-      "@type": "ItemList",
-      numberOfItems: teams.length,
-      itemListElement: teams.map((team, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: team.name + " (FTC Team #" + team.team_number + ")",
-        url: SITE_URL + "/teams/" + encodeURIComponent(team.team_number),
-      })),
-    },
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "New Jersey FIRST Tech Challenge Team Directory",
+        description:
+          "A directory of public FIRST Tech Challenge robotics team listings across New Jersey.",
+        url: SITE_URL + "/teams/new-jersey",
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: teams.length,
+          itemListElement: teams.map((team, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: team.name + " (FTC Team #" + team.team_number + ")",
+            item: SITE_URL + "/teams/" + encodeURIComponent(team.team_number),
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "FTCConnect", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "FTC Team Directory", item: SITE_URL + "/teams" },
+          { "@type": "ListItem", position: 3, name: "New Jersey", item: SITE_URL + "/teams/new-jersey" },
+        ],
+      },
+    ],
   };
 
   return (
