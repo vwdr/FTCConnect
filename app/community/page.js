@@ -5,11 +5,11 @@ import { SITE_URL } from "@/lib/site";
 export const revalidate = 1800;
 export const metadata = {
   title: "FTC Robotics Community Opportunities | FTCConnect",
-  description: "Find FIRST Tech Challenge teams that are accepting members, seeking mentors or sponsors, or open to collaboration with other robotics programs.",
+  description: "Find FIRST Tech Challenge teams that are recruiting, seeking mentors or sponsors, open to collaboration, or offering resources to other robotics programs.",
   alternates: { canonical: "/community" },
   openGraph: {
     title: "FTC Robotics Community Opportunities | FTCConnect",
-    description: "Connect with FTC teams that have published recruitment, mentorship, sponsorship, and collaboration opportunities.",
+    description: "Connect with FTC teams that have published recruitment, mentorship, sponsorship, collaboration, and peer-support opportunities.",
     url: SITE_URL + "/community",
     type: "website",
   },
@@ -23,15 +23,17 @@ export default async function CommunityPage() {
       profile.recruitment_status === "accepting" ||
       profile.seeking_mentors ||
       profile.seeking_sponsors ||
-      profile.open_to_collaboration
+      profile.open_to_collaboration ||
+      (profile.team_offers || []).length > 0
     )
     .map((profile) => ({ ...profile, team: teamsByNumber.get(String(profile.team_number)) }));
 
   const categories = [
-    { title: "Accepting new members", description: "Teams that have said they are currently recruiting.", matches: opportunities.filter((p) => p.recruitment_status === "accepting") },
-    { title: "Seeking mentors", description: "Teams looking for adult volunteers with technical or organizational experience.", matches: opportunities.filter((p) => p.seeking_mentors) },
-    { title: "Seeking sponsors", description: "Teams interested in connecting with organizations that can support their program.", matches: opportunities.filter((p) => p.seeking_sponsors) },
-    { title: "Open to collaboration", description: "Teams open to sharing resources, arranging visits, or connecting with other teams.", matches: opportunities.filter((p) => p.open_to_collaboration) },
+    { key: "recruitment", title: "Accepting new members", description: "Teams that have said they are currently recruiting.", matches: opportunities.filter((p) => p.recruitment_status === "accepting") },
+    { key: "mentors", title: "Seeking mentors", description: "Teams looking for adult volunteers with technical or organizational experience.", matches: opportunities.filter((p) => p.seeking_mentors) },
+    { key: "sponsors", title: "Seeking sponsors", description: "Teams interested in connecting with organizations that can support their program.", matches: opportunities.filter((p) => p.seeking_sponsors) },
+    { key: "collaboration", title: "Open to collaboration", description: "Teams open to sharing resources, arranging visits, or connecting with other teams.", matches: opportunities.filter((p) => p.open_to_collaboration) },
+    { key: "offers", title: "Offering resources and activities", description: "Teams willing to share skills, host workshops, or help other robotics programs.", matches: opportunities.filter((p) => (p.team_offers || []).length > 0) },
   ];
 
   return (
@@ -59,6 +61,27 @@ export default async function CommunityPage() {
                   <h3><Link href={"/teams/" + encodeURIComponent(profile.team_number)}>{teamName}</Link></h3>
                   {location ? <p className="global-team-location">{location}</p> : null}
                   {profile.public_description ? <p>{profile.public_description}</p> : null}
+                  {category.key === "recruitment" && profile.recruitment_details ? <p><strong>Recruitment:</strong> {profile.recruitment_details}</p> : null}
+                  {category.key === "mentors" ? (
+                    <>
+                      {profile.mentor_skills?.length ? <p><strong>Helpful experience:</strong> {profile.mentor_skills.join(" · ")}</p> : null}
+                      {profile.mentor_details ? <p>{profile.mentor_details}</p> : null}
+                    </>
+                  ) : null}
+                  {category.key === "sponsors" ? (
+                    <>
+                      {profile.sponsor_needs?.length ? <p><strong>Support requested:</strong> {profile.sponsor_needs.join(" · ")}</p> : null}
+                      {profile.sponsor_details ? <p>{profile.sponsor_details}</p> : null}
+                    </>
+                  ) : null}
+                  {category.key === "offers" && profile.team_offers?.length ? <p><strong>Available to share:</strong> {profile.team_offers.join(" · ")}</p> : null}
+                  {category.key === "collaboration" ? (
+                    <>
+                      {profile.collaboration_interests?.length ? <p><strong>Interested in:</strong> {profile.collaboration_interests.join(" · ")}</p> : null}
+                      {profile.collaboration_details ? <p>{profile.collaboration_details}</p> : null}
+                    </>
+                  ) : null}
+                  {profile.team_offers?.length ? <p><strong>Can offer:</strong> {profile.team_offers.join(" · ")}</p> : null}
                   <Link className="global-team-profile-link" href={"/teams/" + encodeURIComponent(profile.team_number)}>View team profile and contact details</Link>
                 </article>
               );
@@ -74,7 +97,7 @@ export default async function CommunityPage() {
       )}
       <section className="directory-section">
         <h2>Want your team to appear here?</h2>
-        <p>Claim your team's profile, add team-managed contact channels, and choose which opportunities you want to publish. Contact details remain private until verified.</p>
+        <p>Claim your team&apos;s profile, add team-managed contact channels, and choose which opportunities you want to publish. Contact details remain private until verified.</p>
         <Link className="btn primary" href="/teams">Find your team profile</Link>
       </section>
     </main>

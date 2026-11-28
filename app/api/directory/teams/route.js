@@ -27,9 +27,17 @@ function publicTeam(team, profile) {
     publicEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile?.public_email || "") ? profile.public_email : "",
     contactFormUrl: getSafeTeamUrl(profile?.contact_form_url),
     recruitmentStatus: profile?.recruitment_status || "not_listed",
+    recruitmentDetails: profile?.recruitment_details || "",
     seekingMentors: Boolean(profile?.seeking_mentors),
+    mentorSkills: Array.isArray(profile?.mentor_skills) ? profile.mentor_skills : [],
+    mentorDetails: profile?.mentor_details || "",
     seekingSponsors: Boolean(profile?.seeking_sponsors),
+    sponsorNeeds: Array.isArray(profile?.sponsor_needs) ? profile.sponsor_needs : [],
+    sponsorDetails: profile?.sponsor_details || "",
     openToCollaboration: Boolean(profile?.open_to_collaboration),
+    collaborationInterests: Array.isArray(profile?.collaboration_interests) ? profile.collaboration_interests : [],
+    collaborationDetails: profile?.collaboration_details || "",
+    teamOffers: Array.isArray(profile?.team_offers) ? profile.team_offers : [],
   };
 }
 
@@ -67,6 +75,7 @@ export async function GET(request) {
     if (opportunity === "mentors" && !profile?.seeking_mentors) return false;
     if (opportunity === "sponsors" && !profile?.seeking_sponsors) return false;
     if (opportunity === "collaboration" && !profile?.open_to_collaboration) return false;
+    if (opportunity === "offers" && !(profile?.team_offers || []).length) return false;
     if (!query) return true;
 
     const searchable = [

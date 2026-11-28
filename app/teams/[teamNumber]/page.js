@@ -64,6 +64,15 @@ function ExternalLink({ href, label }) {
   );
 }
 
+function OpportunityTags({ items = [] }) {
+  if (!Array.isArray(items) || !items.length) return null;
+  return (
+    <div className="team-opportunity-detail-tags">
+      {items.map((item) => <span key={item}>{item}</span>)}
+    </div>
+  );
+}
+
 
 export default async function TeamProfilePage({ params }) {
   const result = await getProfile(params);
@@ -201,6 +210,15 @@ export default async function TeamProfilePage({ params }) {
             <div className="team-contact-actions">
               {publicEmail ? <a className="btn primary" href={"mailto:" + publicEmail}>Email the team</a> : null}
               {contactFormUrl ? <a className="btn ghost" href={contactFormUrl} target="_blank" rel="noopener noreferrer">Contact form</a> : null}
+              {publicEmail && publicProfile.seeking_sponsors ? (
+                <a className="btn ghost" href={"mailto:" + publicEmail + "?subject=" + encodeURIComponent("Sponsorship inquiry for FTC Team #" + team.team_number)}>Discuss sponsorship</a>
+              ) : null}
+              {publicEmail && publicProfile.seeking_mentors ? (
+                <a className="btn ghost" href={"mailto:" + publicEmail + "?subject=" + encodeURIComponent("Mentorship inquiry for FTC Team #" + team.team_number)}>Ask about mentoring</a>
+              ) : null}
+              {publicEmail && publicProfile.open_to_collaboration ? (
+                <a className="btn ghost" href={"mailto:" + publicEmail + "?subject=" + encodeURIComponent("Collaboration proposal for FTC Team #" + team.team_number)}>Propose collaboration</a>
+              ) : null}
             </div>
             {socialLinks.length ? (
               <ul className="team-social-links">
@@ -210,10 +228,44 @@ export default async function TeamProfilePage({ params }) {
               </ul>
             ) : null}
             <div className="team-opportunity-tags">
+              {publicProfile.recruitment_status === "accepting" ? <span>Accepting new members</span> : null}
               {publicProfile.seeking_mentors ? <span>Seeking mentors</span> : null}
               {publicProfile.seeking_sponsors ? <span>Seeking sponsors</span> : null}
               {publicProfile.open_to_collaboration ? <span>Open to collaboration</span> : null}
             </div>
+            {publicProfile.recruitment_details ? (
+              <div className="team-opportunity-detail">
+                <h3>Joining the team</h3>
+                <p>{publicProfile.recruitment_details}</p>
+              </div>
+            ) : null}
+            {publicProfile.seeking_mentors ? (
+              <div className="team-opportunity-detail">
+                <h3>Mentorship needs</h3>
+                <OpportunityTags items={publicProfile.mentor_skills} />
+                {publicProfile.mentor_details ? <p>{publicProfile.mentor_details}</p> : null}
+              </div>
+            ) : null}
+            {publicProfile.seeking_sponsors ? (
+              <div className="team-opportunity-detail">
+                <h3>Sponsorship needs</h3>
+                <OpportunityTags items={publicProfile.sponsor_needs} />
+                {publicProfile.sponsor_details ? <p>{publicProfile.sponsor_details}</p> : null}
+              </div>
+            ) : null}
+            {publicProfile.open_to_collaboration ? (
+              <div className="team-opportunity-detail">
+                <h3>Collaboration interests</h3>
+                <OpportunityTags items={publicProfile.collaboration_interests} />
+                {publicProfile.collaboration_details ? <p>{publicProfile.collaboration_details}</p> : null}
+              </div>
+            ) : null}
+            {publicProfile.team_offers?.length ? (
+              <div className="team-opportunity-detail">
+                <h3>What this team can offer</h3>
+                <OpportunityTags items={publicProfile.team_offers} />
+              </div>
+            ) : null}
             <p className="team-verified-date">
               Team-shared information last verified {new Date(publicProfile.verified_at || publicProfile.updated_at).toLocaleDateString("en-US")}.
             </p>
@@ -232,7 +284,7 @@ export default async function TeamProfilePage({ params }) {
         )}
         <p className="team-contact-safety">
           FTCConnect only displays team contact details that an authorized team representative
-          submits for public use. Do not publish students' personal phone numbers or email addresses.
+          submits for public use. Do not publish students&apos; personal phone numbers or email addresses.
         </p>
       </section>
 

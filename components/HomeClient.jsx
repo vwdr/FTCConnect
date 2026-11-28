@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import Map from "@/components/Map";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -40,9 +41,12 @@ const geocodeAddress = async (address) => {
   };
 };
 
-export default function HomeClient({ initialTeams = [] }) {
+export default function HomeClient({ initialTeams = [], initialMapPoints = [], initialMapSummary = null }) {
   const [teams, setTeams] = useState(initialTeams);
-  const [mapStatus, setMapStatus] = useState("Explore mapped FTC teams and search the global directory.");
+  const [mapPoints, setMapPoints] = useState(initialMapPoints);
+  const [mapStatus, setMapStatus] = useState(
+    initialMapSummary?.message || "Loading global team locations…"
+  );
   const [userLocation, setUserLocation] = useState(null);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -52,21 +56,12 @@ export default function HomeClient({ initialTeams = [] }) {
   const [email, setEmail] = useState("");
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [addressSuggestions, setAddressSuggestions] = useState([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
-  const [isAddressFocused, setIsAddressFocused] = useState(false);
-  const autocompleteRef = useRef(null);
-  const abortRef = useRef(null);
-  const debounceRef = useRef(null);
 
   const fetchTeams = useCallback(async () => {
     if (!supabase) {
-      setMapStatus("Supabase is not configured. Add env vars to enable data.");
       setTeams([]);
       return;
     }
-    setMapStatus("Loading teams...");
     const { data, error } = await supabase
       .from("teams")
       .select(
@@ -76,33 +71,41 @@ export default function HomeClient({ initialTeams = [] }) {
 
     if (error) {
       console.error(error);
-      setMapStatus("Unable to load teams right now.");
       setTeams([]);
       return;
     }
 
     // Hide a seeded (unowned) listing once the real team has linked itself.
     const claimedNumbers = new Set(
-      (data || []).filter((team) => team.user_id).map((team) => team.team_number)
+      (data || []).filter((team) => team.user_id).map((team) => String(team.team_number))
     );
     const normalized = (data || [])
-      .filter((team) => team.user_id || !claimedNumbers.has(team.team_number))
+      .filter((team) => team.user_id || !claimedNumbers.has(String(team.team_number)))
       .map((team) => ({
         ...team,
-        lat: Number(team.lat),
-        lng: Number(team.lng),
+        lat: team.lat == null || team.lat === "" ? null : Number(team.lat),
+        lng: team.lng == null || team.lng === "" ? null : Number(team.lng),
       }));
     setTeams(normalized);
-    setMapStatus(
-      normalized.length
-        ? `Showing ${normalized.length} teams with mapped locations. Search the global directory for more.`
-        : "No mapped teams listed yet. Search the global directory for teams worldwide."
-    );
-  }, [supabase]);
+  }, []);
+
+  const fetchMapPoints = useCallback(async () => {
+    try {
+      const response = await fetch("/api/map/teams", { cache: "no-store" });
+      if (!response.ok) throw new Error("The global map could not be refreshed.");
+      const data = await response.json();
+      setMapPoints(data.points || []);
+      setMapStatus(data.summary?.message || "Global team locations updated.");
+    } catch (error) {
+      console.error("FTCConnect map refresh failed:", error);
+      setMapStatus("The global map could not be refreshed. Showing the latest available locations.");
+    }
+  }, []);
 
   useEffect(() => {
     fetchTeams();
-  }, [fetchTeams, supabase]);
+    fetchMapPoints();
+  }, [fetchTeams, fetchMapPoints]);
 
   useEffect(() => {
     if (!supabase) {
@@ -123,75 +126,6 @@ export default function HomeClient({ initialTeams = [] }) {
     };
   }, [fetchTeams]);
 
-  useEffect(() => {
-    if (!isAddressFocused) {
-      return;
-    }
-
-    const query = formData.meetingLocation.trim();
-    if (query.length < 3) {
-      setAddressSuggestions([]);
-      setShowSuggestions(false);
-      setActiveSuggestionIndex(-1);
-      return;
-    }
-
-    if (debounceRef.current) {
-      window.clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = window.setTimeout(async () => {
-      if (abortRef.current) {
-        abortRef.current.abort();
-      }
-
-      const controller = new AbortController();
-      abortRef.current = controller;
-      const url = new URL("https://nominatim.openstreetmap.org/search");
-      url.searchParams.set("q", query);
-      url.searchParams.set("format", "json");
-      url.searchParams.set("addressdetails", "1");
-      url.searchParams.set("limit", "6");
-
-      try {
-        const response = await fetch(url.toString(), { signal: controller.signal });
-        if (!response.ok) {
-          setAddressSuggestions([]);
-          setShowSuggestions(false);
-          return;
-        }
-        const data = await response.json();
-        setAddressSuggestions(data || []);
-        setActiveSuggestionIndex(-1);
-        setShowSuggestions(Boolean(data?.length));
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          setAddressSuggestions([]);
-          setShowSuggestions(false);
-        }
-      }
-    }, 250);
-
-    return () => {
-      if (debounceRef.current) {
-        window.clearTimeout(debounceRef.current);
-      }
-    };
-  }, [formData.meetingLocation, isAddressFocused]);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (autocompleteRef.current && !autocompleteRef.current.contains(event.target)) {
-        setShowSuggestions(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
-
   const handleLocate = () => {
     if (!navigator.geolocation) {
       setMapStatus("Your browser does not support location services.");
@@ -203,7 +137,7 @@ export default function HomeClient({ initialTeams = [] }) {
       (position) => {
         const coords = [position.coords.latitude, position.coords.longitude];
         setUserLocation(coords);
-        setMapStatus("Showing teams near your location.");
+        setMapStatus("Map centered on your location. Team pins and regional clusters remain visible where they fall within the current map view.");
       },
       () => {
         setMapStatus("Location permission denied.");
@@ -268,37 +202,6 @@ export default function HomeClient({ initialTeams = [] }) {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const selectSuggestion = (suggestion) => {
-    setFormData((prev) => ({ ...prev, meetingLocation: suggestion.display_name }));
-    setShowSuggestions(false);
-    setAddressSuggestions([]);
-  };
-
-  const handleAddressKeyDown = (event) => {
-    if (!showSuggestions || addressSuggestions.length === 0) {
-      return;
-    }
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActiveSuggestionIndex((prev) =>
-        prev + 1 >= addressSuggestions.length ? 0 : prev + 1
-      );
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActiveSuggestionIndex((prev) =>
-        prev <= 0 ? addressSuggestions.length - 1 : prev - 1
-      );
-    } else if (event.key === "Enter") {
-      if (activeSuggestionIndex >= 0) {
-        event.preventDefault();
-        selectSuggestion(addressSuggestions[activeSuggestionIndex]);
-      }
-    } else if (event.key === "Escape") {
-      setShowSuggestions(false);
-    }
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!session) {
@@ -337,7 +240,7 @@ export default function HomeClient({ initialTeams = [] }) {
         throw new Error(error.message);
       }
 
-      await fetchTeams();
+      await Promise.all([fetchTeams(), fetchMapPoints()]);
       setFormStatus("Team added!");
       setFormData(EMPTY_FORM);
       setShowLinkModal(false);
@@ -362,8 +265,9 @@ export default function HomeClient({ initialTeams = [] }) {
       setMapStatus("Unable to delete this team right now.");
       return;
     }
-    setMapStatus("Team removed.");
     fetchTeams();
+    fetchMapPoints();
+    setMapStatus("Team removed.");
   };
 
   const isSignedIn = Boolean(session);
@@ -394,12 +298,16 @@ export default function HomeClient({ initialTeams = [] }) {
         </header>
 
         <section className="map-wrap" aria-label="FTC team map">
-          <Map teams={teams} userLocation={userLocation} userRadiusMiles={15} />
+          <Map teams={mapPoints} userLocation={userLocation} userRadiusMiles={15} />
+          <div className="map-legend" aria-label="Map legend">
+            <span className="map-legend-item"><i className="map-legend-pin" aria-hidden="true" />Precise team location</span>
+            <span className="map-legend-item"><i className="map-legend-cluster" aria-hidden="true">#</i>Approximate regional count</span>
+          </div>
           <div className="map-overlay">{mapStatus}</div>
         </section>
 
         <div className="cta-row">
-          <a className="btn primary" href="/teams">Search global directory</a>
+          <Link className="btn primary" href="/teams">Search global directory</Link>
           <button className="btn ghost" onClick={handleLocate}>
             Use my location
           </button>
@@ -420,16 +328,16 @@ export default function HomeClient({ initialTeams = [] }) {
             <p>
               Search teams by number, name, school, country, state, or province. Explore team profiles and find verified recruitment, mentorship, sponsorship, and collaboration opportunities.
             </p>
-            <a className="btn primary" href="/teams">Explore the FTC team directory</a>
+            <Link className="btn primary" href="/teams">Explore the FTC team directory</Link>
           </div>
           <div className="directory-featured">
             <h3>Explore FTCConnect</h3>
             <ul>
-              <li><a href="/teams">Search teams worldwide <span>By team number, school, and location</span></a></li>
-              <li><a href="/teams/regions">Browse regions <span>Countries, states, and provinces</span></a></li>
-              <li><a href="/community">Find community opportunities <span>Recruitment, mentors, sponsors, and collaboration</span></a></li>
+              <li><Link href="/teams">Search teams worldwide <span>By team number, school, and location</span></Link></li>
+              <li><Link href="/teams/regions">Browse regions <span>Countries, states, and provinces</span></Link></li>
+              <li><Link href="/community">Find community opportunities <span>Recruitment, mentors, sponsors, and collaboration</span></Link></li>
             </ul>
-            <a className="directory-all-link" href="/about">How FTCConnect works</a>
+            <Link className="directory-all-link" href="/about">How FTCConnect works</Link>
           </div>
         </section>
 
@@ -464,9 +372,9 @@ export default function HomeClient({ initialTeams = [] }) {
           or affiliated with FIRST.
         </p>
         <p className="site-footer-links">
-          <a href="/about">About FTCConnect and its data sources</a>
-          <a href="/teams">Search the global team directory</a>
-          <a href="/community">Community opportunities</a>
+          <Link href="/about">About FTCConnect and its data sources</Link>
+          <Link href="/teams">Search the global team directory</Link>
+          <Link href="/community">Community opportunities</Link>
         </p>
 
         {isSignedIn ? (
@@ -484,7 +392,7 @@ export default function HomeClient({ initialTeams = [] }) {
                         {team.name} {team.team_number ? `#${team.team_number}` : ""}
                       </h3>
                       <span>{team.address}</span>
-                      <p><a href={"/teams/" + encodeURIComponent(team.team_number)}>View profile / add verified contacts</a></p>
+                      <p><Link href={"/teams/" + encodeURIComponent(team.team_number)}>View profile / add verified contacts</Link></p>
                     </div>
                     <button
                       className="btn ghost"
@@ -538,73 +446,17 @@ export default function HomeClient({ initialTeams = [] }) {
             </div>
             <div className="field">
               <label htmlFor="team-location">Public team meeting location</label>
-              <div
-                className="autocomplete"
-                ref={autocompleteRef}
-                role="combobox"
-                aria-expanded={showSuggestions}
-                aria-owns="address-suggestions"
-              >
-                <input
-                  id="team-location"
-                  name="meetingLocation"
-                  type="search"
-                  placeholder="Start typing an address"
-                  value={formData.meetingLocation}
-                  onChange={handleInputChange}
-                  onKeyDown={handleAddressKeyDown}
-                  onFocus={() => setIsAddressFocused(true)}
-                  onBlur={() => {
-                    setIsAddressFocused(false);
-                    setShowSuggestions(false);
-                  }}
-                  autoComplete="off"
-                  aria-autocomplete="list"
-                  aria-controls="address-suggestions"
-                  required
-                />
-                <p className="field-hint">Use a school or public venue address, never a student's home address.</p>
-                <button
-                  className="clear-btn"
-                  type="button"
-                  aria-label="Clear address"
-                  onClick={() =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      meetingLocation: "",
-                    }))
-                  }
-                >
-                  &times;
-                </button>
-                <div
-                  className={`suggestions ${showSuggestions ? "show" : ""}`}
-                  id="address-suggestions"
-                  role="listbox"
-                >
-                  {addressSuggestions.map((item, index) => {
-                    const parts = item.display_name.split(",");
-                    const title = parts.shift()?.trim() || item.display_name;
-                    const rest = parts.join(",").trim();
-                    return (
-                      <button
-                        key={`${item.place_id}-${index}`}
-                        type="button"
-                        className={`suggestion ${
-                          index === activeSuggestionIndex ? "active" : ""
-                        }`}
-                        role="option"
-                        aria-selected={index === activeSuggestionIndex}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => selectSuggestion(item)}
-                      >
-                        {title}
-                        {rest ? <small>{rest}</small> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <input
+                id="team-location"
+                name="meetingLocation"
+                type="text"
+                placeholder="School or public venue address"
+                value={formData.meetingLocation}
+                onChange={handleInputChange}
+                autoComplete="street-address"
+                required
+              />
+              <p className="field-hint">Use a school or public venue address, never a student&apos;s home address. The location is looked up once when the form is submitted.</p>
             </div>
             <div className="field">
               <label htmlFor="team-contact">Public team website or contact channel</label>
@@ -617,7 +469,7 @@ export default function HomeClient({ initialTeams = [] }) {
                 onChange={handleInputChange}
                 required
               />
-              <p className="field-hint">Use only team-managed public contact channels. Do not enter students' personal email addresses or phone numbers.</p>
+              <p className="field-hint">Use only team-managed public contact channels. Do not enter students&apos; personal email addresses or phone numbers.</p>
             </div>
             <div className="field full">
               <label htmlFor="team-description">Description</label>

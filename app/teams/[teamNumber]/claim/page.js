@@ -35,7 +35,7 @@ export default async function ClaimTeamPage({ params }) {
       <TeamProfileClaimForm teamNumber={String(team.team_number)} teamName={team.name} />
       <p className="team-contact-safety">
         Submitted details remain private until reviewed and approved. Only public team contact
-        information should be submitted; do not enter students' personal contact details.
+        information should be submitted; do not enter students&apos; personal contact details.
       </p>
     </main>
   );

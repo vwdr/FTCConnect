@@ -36,11 +36,11 @@ export default function AboutPage() {
       <section className="directory-section">
         <h2>What FTCConnect is designed to do</h2>
         <p>The global directory lets visitors search teams by number, name, school, country, state, and province. Team profiles bring together school affiliation, sponsors, rookie year, public websites, and team-approved contact channels.</p>
-        <p>Teams can claim profiles and publish recruitment status, mentor or sponsor needs, collaboration interests, social channels, code repositories, and CAD or robot portfolios. Contact details remain private until an authorized adult representative has been verified.</p>
+        <p>Teams can claim profiles and publish specific recruitment details, mentor skill areas, sponsor needs, collaboration formats, resources they can offer other teams, social channels, code repositories, and CAD or robot portfolios. Contact details remain private until an authorized adult representative has been verified.</p>
       </section>
       <section className="directory-section">
         <h2>How FTCConnect complements existing FIRST tools</h2>
-        <p>FIRST already provides official team and event search, location and season filters, public-facing team email options, and mentorship-related team information. FTCScout provides competition statistics and event data. FTCConnect is designed to complement those tools with a richer, shareable team portfolio: recruitment status, sponsor requests, collaboration interests, social channels, code repositories, CAD and robot portfolios, and team-approved contact links in one profile.</p>
+        <p>FIRST already provides official team and event search, location and season filters, public-facing team email options, and mentorship-related team information. FTCScout provides competition statistics and event data. FTCConnect is designed to complement those tools with a richer, shareable team portfolio: recruitment status, sponsor requests, collaboration interests, team-offered resources, social channels, code repositories, CAD and robot portfolios, and team-approved contact links in one profile.</p>
         <ul className="about-link-list">
           <li><a href="https://www.firstinspires.org/team-event-search" target="_blank" rel="noopener noreferrer">FIRST Teams &amp; Events Search</a></li>
           <li><a href="https://ftcscout.org/" target="_blank" rel="noopener noreferrer">FTCScout team and event statistics</a></li>
@@ -50,7 +50,7 @@ export default function AboutPage() {
       </section>
       <section className="directory-section">
         <h2>Data sources, accuracy, and attribution</h2>
-        <p>Public team registration and competition records are sourced from FTCScout's public API and refreshed periodically. Coverage reflects the teams currently exposed by that source; it is not a guaranteed complete archive of every active or historical FTC team. Team websites and other public details may be incomplete or out of date. Team-managed contact information and opportunity flags are submitted by representatives and displayed only after manual verification.</p>
+        <p>The homepage map uses exact coordinates only when a team record provides them. Otherwise, it groups records at approximate state, province, or country centers and labels those markers as regional clusters—not team addresses. Public team registration and competition records are sourced from FTCScout&apos;s public API and refreshed periodically. Coverage reflects the teams currently exposed by that source; it is not a guaranteed complete archive of every active or historical FTC team. Team websites and other public details may be incomplete or out of date. Team-managed contact information and opportunity flags are submitted by representatives and displayed only after manual verification.</p>
         <p>FTCConnect is not an official FIRST website and is not affiliated with or endorsed by FIRST or FTCScout. FIRST and FTCScout remain the sources for official program information and competition statistics.</p>
         <p>The FIRST Tech Challenge API requires credentials and its published terms prohibit commercial use. FTCConnect does not currently use that API directly. Any future commercial use or large-scale redistribution of third-party data requires review of the applicable terms and permissions.</p>
       </section>

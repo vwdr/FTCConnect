@@ -30,23 +30,6 @@ const normalizeUrl = (value) => {
     return null;
   }
 };
-const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-const isPhoneLike = (value) => /[0-9]/.test(value) && /^[+()0-9\s.-]+$/.test(value);
-const detectContactLabel = (value) => {
-  const lower = value.toLowerCase();
-  if (lower.includes("discord")) return "Discord";
-  if (lower.includes("slack")) return "Slack";
-  if (lower.includes("twitter") || lower.includes("x.com")) return "Twitter/X";
-  if (lower.includes("instagram") || lower.includes("insta")) return "Instagram";
-  if (lower.includes("facebook") || lower.includes("fb.com")) return "Facebook";
-  if (lower.includes("github")) return "GitHub";
-  if (lower.includes("linkedin")) return "LinkedIn";
-  if (lower.includes("telegram") || lower.includes("t.me")) return "Telegram";
-  if (lower.includes("whatsapp")) return "WhatsApp";
-  if (lower.includes("snapchat")) return "Snapchat";
-  return null;
-};
-
 export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15 }) {
   const mapContainerRef = useRef(null);
   const mapRef = useRef(null);
@@ -143,43 +126,53 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
       if (!Number.isFinite(team.lat) || !Number.isFinite(team.lng)) {
         return;
       }
-      const marker = L.marker([team.lat, team.lng], { icon }).addTo(map);
-      const name = escapeHtml(team.name);
-      const number = escapeHtml(team.team_number || "");
-      const description = escapeHtml(team.description);
-      const address = escapeHtml(team.address);
-      const rawContact = team.user_id ? "" : String(team.apply_link || "").trim();
-      const normalizedContact = normalizeUrl(rawContact);
-      const safeContactUrl = normalizedContact ? escapeHtml(normalizedContact) : null;
-      const safeContact = escapeHtml(rawContact);
-      const accent = accentRef.current || "#e10600";
-      const teamLabel = number ? `${name} #${number}` : name;
-      let contactMarkup = "";
-      if (rawContact) {
-        if (safeContactUrl) {
-          const linkRel = team.user_id
-            ? "ugc nofollow noopener noreferrer"
-            : "noopener noreferrer";
-          contactMarkup = `<a href="${safeContactUrl}" target="_blank" rel="${linkRel}" style="color: ${accent}; font-weight: 600;">Team website or public link</a>`;
-        } else if (isEmail(rawContact)) {
-          contactMarkup = `<a href="mailto:${escapeHtml(rawContact)}" style="color: ${accent}; font-weight: 600;">Email team</a>`;
-        } else if (isPhoneLike(rawContact)) {
-          const digits = rawContact.replace(/[^+0-9]/g, "");
-          contactMarkup = `<a href="tel:${digits}" style="color: ${accent}; font-weight: 600;">Call or text</a>`;
-        } else {
-          const label = detectContactLabel(rawContact) || "Contact";
-          contactMarkup = `<span style="display:block; color: ${accent}; font-weight: 600;">${label}: ${safeContact}</span>`;
-        }
+
+      if (team.kind === "region") {
+        const count = Number(team.count) || 0;
+        const countLabel = count >= 1000 ? (count / 1000).toFixed(1) + "k" : String(count);
+        const regionIcon = L.divIcon({
+          className: "region-cluster-marker",
+          html: `<span class="region-cluster-badge" role="img" aria-label="${count.toLocaleString()} teams in approximate region" title="${count.toLocaleString()} teams in approximate region">${escapeHtml(countLabel)}</span>`,
+          iconSize: [36, 28],
+          iconAnchor: [18, 14],
+          popupAnchor: [0, -14],
+        });
+        const marker = L.marker([team.lat, team.lng], { icon: regionIcon }).addTo(map);
+        const label = escapeHtml(team.label || team.country || "Region");
+        const precision = escapeHtml(team.precision || "regional");
+        const href = typeof team.href === "string" && team.href.startsWith("/")
+          ? escapeHtml(team.href)
+          : "/teams";
+        marker.bindPopup(
+          `<div style="font-family: 'Space Grotesk', sans-serif; min-width: 190px;">
+            <strong style="display:block; margin-bottom:5px;">${label}</strong>
+            <span style="display:block; margin-bottom:6px;">${count.toLocaleString()} team records</span>
+            <small style="display:block; color:#b2b6bf; margin-bottom:8px;">Approximate ${precision} center; not an exact team address.</small>
+            <a href="${href}" style="color:${accentRef.current}; font-weight:600;">Browse teams in this region</a>
+          </div>`
+        );
+        markersRef.current.set(team.id, marker);
+        return;
       }
+
+      const marker = L.marker([team.lat, team.lng], { icon }).addTo(map);
+      const name = escapeHtml(team.name || "FTC team");
+      const number = escapeHtml(team.teamNumber || "");
+      const location = escapeHtml(team.location || "");
+      const href = typeof team.href === "string" && team.href.startsWith("/")
+        ? escapeHtml(team.href)
+        : "/teams";
+      const website = normalizeUrl(String(team.website || ""));
+      const websiteMarkup = website
+        ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" style="color:${accentRef.current}; font-weight:600;">Team website ↗</a>`
+        : "";
       marker.bindPopup(
-        `
-          <div style="font-family: 'Space Grotesk', sans-serif; min-width: 200px;">
-            <strong style="display:block; margin-bottom: 4px;">${teamLabel}</strong>
-            <span style="display:block; color: #b2b6bf; margin-bottom: 6px;">${description}</span>
-            <span style="display:block; font-size: 0.85rem; margin-bottom: 6px;">${address}</span>
-            ${contactMarkup}
-          </div>
-        `
+        `<div style="font-family: 'Space Grotesk', sans-serif; min-width: 190px;">
+          <strong style="display:block; margin-bottom:4px;">${name}${number ? " #" + number : ""}</strong>
+          <span style="display:block; color:#b2b6bf; margin-bottom:7px;">${location}</span>
+          <a href="${href}" style="color:${accentRef.current}; font-weight:600;">View team profile</a>
+          ${websiteMarkup}
+        </div>`
       );
       markersRef.current.set(team.id, marker);
     });
@@ -224,7 +217,7 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
     map.whenReady(() => {
       map.setView(userLocation, targetZoom);
     });
-  }, [userLocation]);
+  }, [userLocation, userRadiusMiles]);
 
   return <div className="map-canvas" ref={mapContainerRef} />;
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import GlobalDirectoryClient from "@/components/GlobalDirectoryClient";
 import {
   getDirectoryRegionGroups,
@@ -68,9 +69,17 @@ export default async function TeamsDirectoryPage() {
       publicEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profilesByNumber.get(String(team.team_number))?.public_email || "") ? profilesByNumber.get(String(team.team_number)).public_email : "",
       contactFormUrl: getSafeTeamUrl(profilesByNumber.get(String(team.team_number))?.contact_form_url),
       recruitmentStatus: profilesByNumber.get(String(team.team_number))?.recruitment_status || "not_listed",
+      recruitmentDetails: profilesByNumber.get(String(team.team_number))?.recruitment_details || "",
       seekingMentors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_mentors),
+      mentorSkills: profilesByNumber.get(String(team.team_number))?.mentor_skills || [],
+      mentorDetails: profilesByNumber.get(String(team.team_number))?.mentor_details || "",
       seekingSponsors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_sponsors),
+      sponsorNeeds: profilesByNumber.get(String(team.team_number))?.sponsor_needs || [],
+      sponsorDetails: profilesByNumber.get(String(team.team_number))?.sponsor_details || "",
       openToCollaboration: Boolean(profilesByNumber.get(String(team.team_number))?.open_to_collaboration),
+      collaborationInterests: profilesByNumber.get(String(team.team_number))?.collaboration_interests || [],
+      collaborationDetails: profilesByNumber.get(String(team.team_number))?.collaboration_details || "",
+      teamOffers: profilesByNumber.get(String(team.team_number))?.team_offers || [],
     };
     });
 
@@ -83,7 +92,7 @@ export default async function TeamsDirectoryPage() {
     url: SITE_URL + "/teams",
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: initialTeams.length,
+      numberOfItems: teams.length,
       itemListElement: initialTeams.map((team, index) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -102,7 +111,7 @@ export default async function TeamsDirectoryPage() {
         }}
       />
       <nav className="directory-breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">FTCConnect</a>
+        <Link href="/">FTCConnect</Link>
         <span aria-hidden="true">/</span>
         <span>Global Team Directory</span>
       </nav>
@@ -115,7 +124,7 @@ export default async function TeamsDirectoryPage() {
           Explore team profiles and connect through contact channels that teams choose to publish.
         </p>
         <p className="directory-count">
-          {teams.length.toLocaleString()} team listings · {countries.length} countries · {regions.length} regions
+          {officialTeams.length.toLocaleString()} FTCScout team records · {(teams.length - officialTeams.length).toLocaleString()} additional community listings · {countries.length} countries · {regions.length} regions
         </p>
       </header>
 
