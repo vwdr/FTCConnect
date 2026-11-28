@@ -1,3 +1,4 @@
+import Link from "next/link";
 import GlobalDirectoryClient from "@/components/GlobalDirectoryClient";
 import {
   getDirectoryRegionGroups,
@@ -110,7 +111,7 @@ export default async function TeamsDirectoryPage() {
         }}
       />
       <nav className="directory-breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">FTCConnect</a>
+        <Link href="/">FTCConnect</Link>
         <span aria-hidden="true">/</span>
         <span>Global Team Directory</span>
       </nav>
