@@ -68,9 +68,17 @@ export default async function TeamsDirectoryPage() {
       publicEmail: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profilesByNumber.get(String(team.team_number))?.public_email || "") ? profilesByNumber.get(String(team.team_number)).public_email : "",
       contactFormUrl: getSafeTeamUrl(profilesByNumber.get(String(team.team_number))?.contact_form_url),
       recruitmentStatus: profilesByNumber.get(String(team.team_number))?.recruitment_status || "not_listed",
+      recruitmentDetails: profilesByNumber.get(String(team.team_number))?.recruitment_details || "",
       seekingMentors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_mentors),
+      mentorSkills: profilesByNumber.get(String(team.team_number))?.mentor_skills || [],
+      mentorDetails: profilesByNumber.get(String(team.team_number))?.mentor_details || "",
       seekingSponsors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_sponsors),
+      sponsorNeeds: profilesByNumber.get(String(team.team_number))?.sponsor_needs || [],
+      sponsorDetails: profilesByNumber.get(String(team.team_number))?.sponsor_details || "",
       openToCollaboration: Boolean(profilesByNumber.get(String(team.team_number))?.open_to_collaboration),
+      collaborationInterests: profilesByNumber.get(String(team.team_number))?.collaboration_interests || [],
+      collaborationDetails: profilesByNumber.get(String(team.team_number))?.collaboration_details || "",
+      teamOffers: profilesByNumber.get(String(team.team_number))?.team_offers || [],
     };
     });
 
