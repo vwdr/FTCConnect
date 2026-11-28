@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   getDirectoryRegionGroupBySlug,
   getDirectoryTeams,
+  getTeamLocation,
 } from "@/lib/publicTeams";
 import { SITE_URL } from "@/lib/site";
 
