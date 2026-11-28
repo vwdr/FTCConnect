@@ -103,7 +103,7 @@ export default async function TeamsDirectoryPage() {
 
       <GlobalDirectoryClient
         initialTeams={initialTeams}
-        initialTotal={officialTeams.length}
+        initialTotal={teams.length}
         initialCountries={countries}
         initialRegions={regions}
         sourceAvailable={officialTeams.length > 0}
