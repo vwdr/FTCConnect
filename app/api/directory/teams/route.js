@@ -94,6 +94,13 @@ export async function GET(request) {
       return String(a.name).localeCompare(String(b.name));
     });
   }
+ else {
+    filtered = filtered.sort((a, b) =>
+      String(a.team_number).localeCompare(String(b.team_number), undefined, {
+        numeric: true,
+      })
+    );
+  }
 
   const regions = getDirectoryRegionGroups(teams, 1).map((group) => ({
     slug: group.slug,
