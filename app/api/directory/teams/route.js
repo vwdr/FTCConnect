@@ -1,0 +1,108 @@
+import { NextResponse } from "next/server";
+import {
+  getDirectoryRegionGroups,
+  getDirectoryTeams,
+} from "@/lib/publicTeams";
+
+export const runtime = "nodejs";
+
+function publicTeam(team) {
+  return {
+    team_number: String(team.team_number),
+    name: team.name,
+    schoolName: team.schoolName || "",
+    sponsors: Array.isArray(team.sponsors) ? team.sponsors : [],
+    city: team.city || "",
+    state: team.state || "",
+    country: team.country || "",
+    address: team.address || "",
+    website: team.website || "",
+    rookieYear: team.rookieYear || null,
+    source: team.source || "Community listing",
+    isOfficialRecord: Boolean(team.isOfficialRecord),
+  };
+}
+
+export async function GET(request) {
+  const params = new URL(request.url).searchParams;
+  const query = (params.get("q") || "").trim().toLowerCase();
+  const country = (params.get("country") || "").trim().toLowerCase();
+  const state = (params.get("state") || "").trim().toLowerCase();
+  const page = Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1);
+  const pageSize = Math.min(
+    60,
+    Math.max(1, Number.parseInt(params.get("pageSize") || "36", 10) || 36)
+  );
+
+  const teams = await getDirectoryTeams();
+  const officialCount = teams.filter((team) => team.isOfficialRecord).length;
+
+  let filtered = teams.filter((team) => {
+    const teamCountry = String(team.country || "").toLowerCase();
+    const teamState = String(team.state || "").toLowerCase();
+
+    if (country && teamCountry !== country) return false;
+    if (state && teamState !== state) return false;
+    if (!query) return true;
+
+    const searchable = [
+      team.team_number,
+      team.name,
+      team.schoolName,
+      team.city,
+      team.state,
+      team.country,
+      ...(team.sponsors || []),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  if (query) {
+    filtered = filtered.sort((a, b) => {
+      const aNumber = String(a.team_number) === query;
+      const bNumber = String(b.team_number) === query;
+      if (aNumber !== bNumber) return aNumber ? -1 : 1;
+      const aPrefix = String(a.name || "").toLowerCase().startsWith(query);
+      const bPrefix = String(b.name || "").toLowerCase().startsWith(query);
+      if (aPrefix !== bPrefix) return aPrefix ? -1 : 1;
+      return String(a.name).localeCompare(String(b.name));
+    });
+  }
+
+  const regions = getDirectoryRegionGroups(teams, 1).map((group) => ({
+    slug: group.slug,
+    country: group.country,
+    state: group.state,
+    label: group.label,
+    count: group.teams.length,
+  }));
+  const countries = Array.from(
+    new Set(teams.map((team) => String(team.country || "").trim()).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b));
+
+  const start = (page - 1) * pageSize;
+  const results = filtered.slice(start, start + pageSize).map(publicTeam);
+
+  return NextResponse.json(
+    {
+      results,
+      total: filtered.length,
+      page,
+      pageSize,
+      totalOfficialTeams: officialCount,
+      countries,
+      regions,
+      sourceAvailable: officialCount > 0,
+      source: "FTCScout",
+    },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+      },
+    }
+  );
+}
