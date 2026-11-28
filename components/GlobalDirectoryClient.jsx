@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 const PAGE_SIZE = 36;
@@ -27,7 +27,7 @@ export default function GlobalDirectoryClient({
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const skipFirstRequest = useRef(true);
+  const [sourceReady, setSourceReady] = useState(sourceAvailable);
 
   const stateOptions = useMemo(
     () =>
@@ -42,11 +42,6 @@ export default function GlobalDirectoryClient({
   );
 
   useEffect(() => {
-    if (skipFirstRequest.current) {
-      skipFirstRequest.current = false;
-      if (initialTeams.length) return undefined;
-    }
-
     const controller = new AbortController();
     const timeout = window.setTimeout(async () => {
       setLoading(true);
@@ -71,6 +66,7 @@ export default function GlobalDirectoryClient({
         setTotal(payload.total || 0);
         setCountries(payload.countries || []);
         setRegions(payload.regions || []);
+        setSourceReady(Boolean(payload.sourceAvailable));
       } catch (fetchError) {
         if (fetchError.name !== "AbortError") {
           setError(fetchError.message || "The team directory could not be loaded.");
@@ -268,7 +264,7 @@ export default function GlobalDirectoryClient({
         Team registration and competition information is sourced from <a href="https://ftcscout.org/" target="_blank" rel="noopener noreferrer">FTCScout</a>.
         Team websites and contact details may change; confirm information with the team.
         FTCConnect is independent and is not affiliated with FIRST or FTCScout.
-        {sourceAvailable ? " Public team records are refreshed periodically." : " The global data source is temporarily unavailable; displayed results may be limited."}
+        {sourceReady ? " Public team records are refreshed periodically." : " The global data source is temporarily unavailable; displayed results may be limited."}
       </p>
     </div>
   );
