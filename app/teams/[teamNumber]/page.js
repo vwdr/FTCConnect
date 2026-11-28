@@ -157,7 +157,7 @@ export default async function TeamProfilePage({ params }) {
         <p className="team-location">{location}</p>
         {team.schoolName ? <p className="global-team-school">{team.schoolName}</p> : null}
         <p className="directory-count">
-          {team.isOfficialRecord ? "Public FTCScout team record" : "Community-submitted listing"}
+          {team.isOfficialRecord ? "Public FTCScout team record" : team.source === "FTCConnect curated" ? "Curated public listing" : "Community-submitted listing"}
         </p>
       </header>
 
