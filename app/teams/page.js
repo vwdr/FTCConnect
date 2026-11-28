@@ -91,7 +91,7 @@ export default async function TeamsDirectoryPage() {
     url: SITE_URL + "/teams",
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: initialTeams.length,
+      numberOfItems: teams.length,
       itemListElement: initialTeams.map((team, index) => ({
         "@type": "ListItem",
         position: index + 1,
