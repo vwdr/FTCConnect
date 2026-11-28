@@ -177,7 +177,7 @@ export default function GlobalDirectoryClient({
             {teams.map((team) => (
               <article className="global-team-card" key={team.team_number}>
                 <div className="global-team-card-top">
-                  <span className="global-team-kicker">FIRST Tech Challenge</span>
+                  <span className="global-team-kicker">{team.isOfficialRecord ? "FTCScout team record" : team.source === "FTCConnect curated" ? "Curated public listing" : "Community-submitted listing"}</span>
                   <span className="global-team-number">#{team.team_number}</span>
                 </div>
                 <h2>
