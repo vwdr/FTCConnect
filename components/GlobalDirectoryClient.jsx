@@ -23,6 +23,7 @@ export default function GlobalDirectoryClient({
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
   const [state, setState] = useState("");
+  const [opportunity, setOpportunity] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -55,6 +56,7 @@ export default function GlobalDirectoryClient({
         q: query,
         country,
         state,
+        opportunity,
         page: String(page),
         pageSize: String(PAGE_SIZE),
       });
@@ -82,15 +84,16 @@ export default function GlobalDirectoryClient({
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, [query, country, state, page]);
+  }, [query, country, state, opportunity, page]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const hasFilters = Boolean(query || country || state);
+  const hasFilters = Boolean(query || country || state || opportunity);
 
   const clearFilters = () => {
     setQuery("");
     setCountry("");
     setState("");
+    setOpportunity("");
     setPage(1);
   };
 
@@ -145,6 +148,16 @@ export default function GlobalDirectoryClient({
               ))}
             </select>
           </label>
+          <label>
+            <span>Team opportunities</span>
+            <select value={opportunity} onChange={(event) => { setOpportunity(event.target.value); setPage(1); }}>
+              <option value="">All opportunities</option>
+              <option value="accepting">Accepting members</option>
+              <option value="mentors">Seeking mentors</option>
+              <option value="sponsors">Seeking sponsors</option>
+              <option value="collaboration">Open to collaboration</option>
+            </select>
+          </label>
           <button className="btn ghost" type="button" onClick={clearFilters} disabled={!hasFilters}>
             Clear filters
           </button>
@@ -175,6 +188,14 @@ export default function GlobalDirectoryClient({
                 </h2>
                 {team.schoolName ? <p className="global-team-school">{team.schoolName}</p> : null}
                 <p className="global-team-location">{teamLocation(team)}</p>
+                {(team.recruitmentStatus === "accepting" || team.seekingMentors || team.seekingSponsors || team.openToCollaboration) ? (
+                  <div className="team-opportunity-tags">
+                    {team.recruitmentStatus === "accepting" ? <span>Accepting members</span> : null}
+                    {team.seekingMentors ? <span>Seeking mentors</span> : null}
+                    {team.seekingSponsors ? <span>Seeking sponsors</span> : null}
+                    {team.openToCollaboration ? <span>Open to collaboration</span> : null}
+                  </div>
+                ) : null}
                 <div className="global-team-meta">
                   {team.rookieYear ? <span>Rookie year {team.rookieYear}</span> : null}
                   {team.sponsors?.length ? <span>{team.sponsors.slice(0, 2).join(" · ")}</span> : null}
