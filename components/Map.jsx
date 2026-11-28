@@ -16,9 +16,19 @@ const isUrl = (value) => /^https?:\/\//i.test(value);
 const looksLikeDomain = (value) =>
   /\.[a-z]{2,}/i.test(value) && !/\s/.test(value) && !/^@/.test(value);
 const normalizeUrl = (value) => {
-  if (isUrl(value)) return value;
-  if (looksLikeDomain(value)) return `https://${value}`;
-  return value;
+  const candidate = isUrl(value)
+    ? value
+    : looksLikeDomain(value)
+      ? "https://" + value
+      : null;
+  if (!candidate) return null;
+
+  try {
+    const url = new URL(candidate);
+    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
 };
 const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const isPhoneLike = (value) => /[0-9]/.test(value) && /^[+()0-9\s.-]+$/.test(value);
@@ -140,15 +150,19 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
       const address = escapeHtml(team.address);
       const rawContact = String(team.apply_link || "").trim();
       const normalizedContact = normalizeUrl(rawContact);
+      const safeContactUrl = normalizedContact ? escapeHtml(normalizedContact) : null;
       const safeContact = escapeHtml(rawContact);
       const accent = accentRef.current || "#e10600";
       const teamLabel = number ? `${name} #${number}` : name;
       let contactMarkup = "";
       if (rawContact) {
-        if (isUrl(normalizedContact)) {
-          contactMarkup = `<a href="${normalizedContact}" target="_blank" rel="noopener" style="color: ${accent}; font-weight: 600;">Application link</a>`;
+        if (safeContactUrl) {
+          const linkRel = team.user_id
+            ? "ugc nofollow noopener noreferrer"
+            : "noopener noreferrer";
+          contactMarkup = `<a href="${safeContactUrl}" target="_blank" rel="${linkRel}" style="color: ${accent}; font-weight: 600;">Application link</a>`;
         } else if (isEmail(rawContact)) {
-          contactMarkup = `<a href="mailto:${rawContact}" style="color: ${accent}; font-weight: 600;">Email team</a>`;
+          contactMarkup = `<a href="mailto:${escapeHtml(rawContact)}" style="color: ${accent}; font-weight: 600;">Email team</a>`;
         } else if (isPhoneLike(rawContact)) {
           const digits = rawContact.replace(/[^+0-9]/g, "");
           contactMarkup = `<a href="tel:${digits}" style="color: ${accent}; font-weight: 600;">Call or text</a>`;
