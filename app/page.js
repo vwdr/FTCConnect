@@ -1,5 +1,6 @@
 import HomeClient from "@/components/HomeClient";
-import { getPublicTeams } from "@/lib/publicTeams";
+import { getDirectoryTeams, getPublicTeams } from "@/lib/publicTeams";
+import { buildTeamMapPoints } from "@/lib/teamMap";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
@@ -20,7 +21,8 @@ export const metadata = {
 };
 
 export default async function Home() {
-  const teams = await getPublicTeams();
+  const [teams, directoryTeams] = await Promise.all([getPublicTeams(), getDirectoryTeams()]);
+  const mapData = buildTeamMapPoints(directoryTeams);
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -51,7 +53,11 @@ export default async function Home() {
           __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
-      <HomeClient initialTeams={teams} />
+      <HomeClient
+        initialTeams={teams}
+        initialMapPoints={mapData.points}
+        initialMapSummary={mapData.summary}
+      />
     </>
   );
 }
