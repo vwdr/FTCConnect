@@ -3,11 +3,12 @@ import {
   getDirectoryRegionGroups,
   getDirectoryTeams,
   getTeamPlace,
+  getVerifiedTeamProfiles,
 } from "@/lib/publicTeams";
 
 export const runtime = "nodejs";
 
-function publicTeam(team) {
+function publicTeam(team, profile) {
   const place = getTeamPlace(team);
   return {
     team_number: String(team.team_number),
@@ -22,6 +23,10 @@ function publicTeam(team) {
     rookieYear: team.rookieYear || null,
     source: team.source || "Community listing",
     isOfficialRecord: Boolean(team.isOfficialRecord),
+    recruitmentStatus: profile?.recruitment_status || "not_listed",
+    seekingMentors: Boolean(profile?.seeking_mentors),
+    seekingSponsors: Boolean(profile?.seeking_sponsors),
+    openToCollaboration: Boolean(profile?.open_to_collaboration),
   };
 }
 
@@ -30,14 +35,21 @@ export async function GET(request) {
   const query = (params.get("q") || "").trim().toLowerCase();
   const country = (params.get("country") || "").trim().toLowerCase();
   const state = (params.get("state") || "").trim().toLowerCase();
+  const opportunity = (params.get("opportunity") || "").trim().toLowerCase();
   const page = Math.max(1, Number.parseInt(params.get("page") || "1", 10) || 1);
   const pageSize = Math.min(
     60,
     Math.max(1, Number.parseInt(params.get("pageSize") || "36", 10) || 36)
   );
 
-  const teams = await getDirectoryTeams();
+  const [teams, verifiedProfiles] = await Promise.all([
+    getDirectoryTeams(),
+    getVerifiedTeamProfiles(),
+  ]);
   const officialCount = teams.filter((team) => team.isOfficialRecord).length;
+  const profilesByNumber = new Map(
+    verifiedProfiles.map((profile) => [String(profile.team_number), profile])
+  );
 
   let filtered = teams.filter((team) => {
     const place = getTeamPlace(team);
@@ -46,6 +58,12 @@ export async function GET(request) {
 
     if (country && teamCountry !== country) return false;
     if (state && teamState !== state) return false;
+
+    const profile = profilesByNumber.get(String(team.team_number));
+    if (opportunity === "accepting" && profile?.recruitment_status !== "accepting") return false;
+    if (opportunity === "mentors" && !profile?.seeking_mentors) return false;
+    if (opportunity === "sponsors" && !profile?.seeking_sponsors) return false;
+    if (opportunity === "collaboration" && !profile?.open_to_collaboration) return false;
     if (!query) return true;
 
     const searchable = [
@@ -89,7 +107,9 @@ export async function GET(request) {
   ).sort((a, b) => a.localeCompare(b));
 
   const start = (page - 1) * pageSize;
-  const results = filtered.slice(start, start + pageSize).map(publicTeam);
+  const results = filtered
+    .slice(start, start + pageSize)
+    .map((team) => publicTeam(team, profilesByNumber.get(String(team.team_number))));
 
   return NextResponse.json(
     {
