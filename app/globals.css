@@ -1115,7 +1115,7 @@ textarea:focus-visible {
 .claim-checkbox-grid label,.claim-attestation { display:flex; align-items:flex-start; gap:9px; color:var(--muted); font-size:.85rem; line-height:1.5; }
 .claim-checkbox-grid input,.claim-attestation input { margin-top:3px; accent-color:var(--accent); }
 .claim-attestation { padding:14px; border:1px solid rgba(225,6,0,.25); border-radius:12px; }
-@media (max-width:900px) { .global-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .global-value-grid { grid-template-columns:1fr; } }
+@media (max-width:900px) { .global-filter-row { grid-template-columns:repeat(2,minmax(0,1fr)); } .global-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .global-value-grid { grid-template-columns:1fr; } }
 @media (max-width:640px) {
   .global-filter-row,.global-team-grid,.claim-form-grid,.claim-checkbox-grid { grid-template-columns:1fr; }
   .global-directory-search,.team-profile-card,.global-directory-value { padding:18px; }
