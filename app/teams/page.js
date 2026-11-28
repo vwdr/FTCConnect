@@ -39,30 +39,44 @@ export default async function TeamsDirectoryPage() {
   const cityGroups = getNewJerseyCityGroups(newJerseyTeams);
   const nearbyTeams = teams.filter((team) => getTeamState(team.address) !== "New Jersey");
 
+  const indexableNearbyTeams = indexableTeams.filter(
+    (team) => getTeamState(team.address) !== "New Jersey"
+  );
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: "FTC Team Directory | New Jersey and Nearby Teams",
-    description:
-      "A regional directory for discovering FIRST Tech Challenge robotics teams in New Jersey and nearby communities.",
-    url: SITE_URL + "/teams",
-    mainEntity: {
-      "@type": "ItemList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "New Jersey FTC team directory",
-          url: SITE_URL + "/teams/new-jersey",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: "FTC Team Directory | New Jersey and Nearby Teams",
+        description:
+          "A regional directory for discovering FIRST Tech Challenge robotics teams in New Jersey and nearby communities.",
+        url: SITE_URL + "/teams",
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "New Jersey FTC team directory",
+              item: SITE_URL + "/teams/new-jersey",
+            },
+            ...indexableNearbyTeams.map((team, index) => ({
+              "@type": "ListItem",
+              position: index + 2,
+              name: team.name + " (Team #" + team.team_number + ")",
+              item: SITE_URL + "/teams/" + encodeURIComponent(team.team_number),
+            })),
+          ],
         },
-        ...nearbyTeams.map((team, index) => ({
-          "@type": "ListItem",
-          position: index + 2,
-          name: team.name + " (Team #" + team.team_number + ")",
-          url: SITE_URL + "/teams/" + encodeURIComponent(team.team_number),
-        })),
-      ],
-    },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "FTCConnect", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "FTC Team Directory", item: SITE_URL + "/teams" },
+        ],
+      },
+    ],
   };
 
   return (
