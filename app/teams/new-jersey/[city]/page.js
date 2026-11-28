@@ -71,7 +71,7 @@ export default async function NewJerseyCityPage({ params }) {
             "@type": "ListItem",
             position: index + 1,
             name: team.name + " (FTC Team #" + team.team_number + ")",
-            url: SITE_URL + "/teams/" + encodeURIComponent(team.team_number),
+            item: SITE_URL + "/teams/" + encodeURIComponent(team.team_number),
           })),
         },
       },
