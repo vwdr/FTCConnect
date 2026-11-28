@@ -284,7 +284,7 @@ export default async function TeamProfilePage({ params }) {
         )}
         <p className="team-contact-safety">
           FTCConnect only displays team contact details that an authorized team representative
-          submits for public use. Do not publish students' personal phone numbers or email addresses.
+          submits for public use. Do not publish students&apos; personal phone numbers or email addresses.
         </p>
       </section>
 
