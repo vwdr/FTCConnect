@@ -14,10 +14,56 @@ const EMPTY_FORM = {
   github_url: "",
   cad_url: "",
   recruitment_status: "not_listed",
+  recruitment_details: "",
   seeking_mentors: false,
+  mentor_skills: [],
+  mentor_details: "",
   seeking_sponsors: false,
+  sponsor_needs: [],
+  sponsor_details: "",
   open_to_collaboration: false,
+  collaboration_interests: [],
+  collaboration_details: "",
+  team_offers: [],
   public_description: "",
+};
+
+const CHOICE_OPTIONS = {
+  mentor_skills: [
+    "Programming / software",
+    "Mechanical design",
+    "CAD / 3D printing",
+    "Electrical / wiring",
+    "Business / fundraising",
+    "Outreach / marketing",
+    "Project management",
+  ],
+  sponsor_needs: [
+    "Funding",
+    "Robot parts / materials",
+    "Tools / equipment",
+    "Software / cloud services",
+    "Workspace / facilities",
+    "Travel / event costs",
+    "Food / team supplies",
+  ],
+  collaboration_interests: [
+    "Scrimmages / practice matches",
+    "Joint build sessions",
+    "Technical workshops",
+    "Outreach / demonstrations",
+    "Resource / parts sharing",
+    "Joint events",
+    "Cross-team mentoring",
+  ],
+  team_offers: [
+    "Peer mentoring",
+    "Host scrimmages",
+    "Host technical workshops",
+    "Community demos / outreach",
+    "Share CAD / code resources",
+    "Host team visits",
+  ],
 };
 
 function optionalUrl(value, label) {
@@ -65,6 +111,30 @@ export default function TeamProfileClaimForm({ teamNumber, teamName }) {
       [name]: type === "checkbox" ? checked : value,
     }));
   };
+
+  const toggleChoice = (field, choice) => {
+    setForm((current) => {
+      const selected = new Set(current[field] || []);
+      if (selected.has(choice)) selected.delete(choice);
+      else selected.add(choice);
+      return { ...current, [field]: Array.from(selected) };
+    });
+  };
+
+  const renderChoices = (field) => (
+    <div className="claim-choice-grid">
+      {CHOICE_OPTIONS[field].map((choice) => (
+        <label key={choice}>
+          <input
+            type="checkbox"
+            checked={(form[field] || []).includes(choice)}
+            onChange={() => toggleChoice(field, choice)}
+          />
+          {choice}
+        </label>
+      ))}
+    </div>
+  );
 
   const sendLoginLink = async (event) => {
     event.preventDefault();
@@ -116,9 +186,17 @@ export default function TeamProfileClaimForm({ teamNumber, teamName }) {
         github_url: optionalUrl(form.github_url, "GitHub"),
         cad_url: optionalUrl(form.cad_url, "CAD / portfolio"),
         recruitment_status: form.recruitment_status,
+        recruitment_details: form.recruitment_details.trim() || null,
         seeking_mentors: form.seeking_mentors,
+        mentor_skills: form.mentor_skills,
+        mentor_details: form.mentor_details.trim() || null,
         seeking_sponsors: form.seeking_sponsors,
+        sponsor_needs: form.sponsor_needs,
+        sponsor_details: form.sponsor_details.trim() || null,
         open_to_collaboration: form.open_to_collaboration,
+        collaboration_interests: form.collaboration_interests,
+        collaboration_details: form.collaboration_details.trim() || null,
+        team_offers: form.team_offers,
         public_description: form.public_description.trim() || null,
       };
 
@@ -232,11 +310,90 @@ export default function TeamProfileClaimForm({ teamNumber, teamName }) {
           />
         </label>
 
-        <div className="claim-checkbox-grid">
-          <label><input type="checkbox" name="seeking_mentors" checked={form.seeking_mentors} onChange={updateField} /> Looking for mentors</label>
-          <label><input type="checkbox" name="seeking_sponsors" checked={form.seeking_sponsors} onChange={updateField} /> Looking for sponsors</label>
-          <label><input type="checkbox" name="open_to_collaboration" checked={form.open_to_collaboration} onChange={updateField} /> Open to team collaboration</label>
-        </div>
+        <section className="claim-opportunity-section">
+          <h3>Recruitment</h3>
+          <p>Give prospective members practical details about joining your team.</p>
+          <label className="claim-description-label">
+            Recruitment details
+            <textarea
+              name="recruitment_details"
+              rows="2"
+              maxLength="800"
+              value={form.recruitment_details}
+              onChange={updateField}
+              placeholder="Who can apply, which roles are open, and when should interested students reach out?"
+            />
+          </label>
+        </section>
+
+        <section className="claim-opportunity-section">
+          <h3>Mentorship needs</h3>
+          <label className="claim-checkbox-single">
+            <input type="checkbox" name="seeking_mentors" checked={form.seeking_mentors} onChange={updateField} />
+            We are looking for mentors
+          </label>
+          <p>Select the experience areas where your team would welcome help.</p>
+          {renderChoices("mentor_skills")}
+          <label className="claim-description-label">
+            Mentorship details
+            <textarea
+              name="mentor_details"
+              rows="2"
+              maxLength="800"
+              value={form.mentor_details}
+              onChange={updateField}
+              placeholder="Describe the type of mentor, time commitment, or support that would help."
+            />
+          </label>
+        </section>
+
+        <section className="claim-opportunity-section">
+          <h3>Sponsorship needs</h3>
+          <label className="claim-checkbox-single">
+            <input type="checkbox" name="seeking_sponsors" checked={form.seeking_sponsors} onChange={updateField} />
+            We are looking for sponsors or program support
+          </label>
+          <p>Choose the types of support that would be useful to your team.</p>
+          {renderChoices("sponsor_needs")}
+          <label className="claim-description-label">
+            Sponsorship details
+            <textarea
+              name="sponsor_details"
+              rows="2"
+              maxLength="800"
+              value={form.sponsor_details}
+              onChange={updateField}
+              placeholder="Explain what your team needs and how a sponsor could support the program."
+            />
+          </label>
+        </section>
+
+        <section className="claim-opportunity-section">
+          <h3>Team-to-team collaboration</h3>
+          <label className="claim-checkbox-single">
+            <input type="checkbox" name="open_to_collaboration" checked={form.open_to_collaboration} onChange={updateField} />
+            We are open to collaborating with other FTC teams
+          </label>
+          <p>Select the activities your team would be interested in.</p>
+          {renderChoices("collaboration_interests")}
+          <label className="claim-description-label">
+            Collaboration details
+            <textarea
+              name="collaboration_details"
+              rows="2"
+              maxLength="800"
+              value={form.collaboration_details}
+              onChange={updateField}
+              placeholder="Share preferred locations, dates, formats, or ways other teams can collaborate."
+            />
+          </label>
+        </section>
+
+        <section className="claim-opportunity-section">
+          <h3>What your team can offer</h3>
+          <p>Help other teams find resources or activities your program is willing to share.</p>
+          {renderChoices("team_offers")}
+        </section>
 
         <label className="claim-attestation">
           <input type="checkbox" checked={attested} onChange={(event) => setAttested(event.target.checked)} />
