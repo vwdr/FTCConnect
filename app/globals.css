@@ -1050,3 +1050,77 @@ textarea:focus-visible {
     gap: 8px;
   }
 }
+
+/* Global team directory */
+.global-directory { display:flex; flex-direction:column; gap:24px; }
+.global-directory-search { padding:24px; border:1px solid rgba(225,6,0,.24); border-radius:20px; background:rgba(15,17,23,.88); box-shadow:0 12px 30px rgba(0,0,0,.22); }
+.global-search-label,.global-filter-row label span { display:block; margin-bottom:8px; color:var(--muted); font-size:.84rem; font-weight:600; }
+.global-search-input,.global-filter-row select,.claim-profile-form input,.claim-profile-form select,.claim-profile-form textarea,.claim-login-form input { width:100%; min-width:0; border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:12px 14px; color:var(--text); background:#0b0d12; }
+.global-search-input { font-size:1.05rem; padding:15px 16px; }
+.global-filter-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:14px; margin-top:16px; }
+.global-filter-row label { min-width:0; }
+.global-filter-row select:disabled { opacity:.55; }
+.global-directory-summary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; color:var(--muted); font-size:.88rem; }
+.global-directory-summary p { margin:0; }
+.global-directory-summary strong { color:var(--text); }
+.global-directory-summary a,.global-team-actions a,.global-team-profile-link,.team-source-links a { color:#ff7771; text-decoration:none; font-weight:600; }
+.global-directory-summary a:hover,.global-team-actions a:hover,.global-team-profile-link:hover,.team-source-links a:hover { text-decoration:underline; }
+.global-loading { color:var(--muted); }
+.global-team-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin:20px 0; }
+.global-team-card { min-width:0; display:flex; flex-direction:column; padding:20px; border:1px solid rgba(255,255,255,.1); border-radius:18px; background:rgba(15,17,23,.88); box-shadow:0 10px 26px rgba(0,0,0,.18); }
+.global-team-card h2,.global-team-card h3 { margin:12px 0 6px; font-size:1.08rem; line-height:1.35; }
+.global-team-card h2 a,.global-team-card h3 a { color:var(--text); text-decoration:none; }
+.global-team-card h2 a:hover,.global-team-card h3 a:hover { color:#ff7771; }
+.global-team-card-top,.global-team-actions,.team-section-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.global-team-kicker { color:var(--muted); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; }
+.global-team-number { color:#ff7771; font-size:.86rem; font-weight:700; }
+.global-team-school { margin:0 0 6px; color:var(--text); font-size:.9rem; }
+.global-team-location { margin:0 0 12px; color:var(--muted); font-size:.86rem; line-height:1.5; }
+.global-team-meta { display:flex; flex-direction:column; gap:5px; margin:auto 0 14px; color:var(--muted); font-size:.78rem; }
+.global-team-actions { justify-content:flex-start; flex-wrap:wrap; gap:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,.08); font-size:.84rem; }
+.global-pagination { display:flex; justify-content:center; align-items:center; gap:18px; margin:12px 0 28px; color:var(--muted); }
+.global-directory-error { padding:12px 16px; border:1px solid rgba(225,6,0,.35); border-radius:12px; color:#ffaaa6; background:rgba(225,6,0,.08); }
+.global-empty-state { margin:24px 0; padding:32px 24px; border:1px solid rgba(255,255,255,.1); border-radius:18px; background:rgba(15,17,23,.78); text-align:center; }
+.global-empty-state h2 { margin-top:0; }
+.global-empty-state p { max-width:680px; margin:0 auto 18px; color:var(--muted); line-height:1.6; }
+.global-directory-value { padding:24px; border:1px solid rgba(225,6,0,.2); border-radius:18px; background:rgba(15,17,23,.78); }
+.global-directory-value h2 { margin:10px 0 18px; max-width:760px; }
+.global-value-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+.global-value-grid article { padding:16px; border-radius:14px; background:rgba(255,255,255,.035); }
+.global-value-grid h3 { margin:0 0 8px; font-size:1rem; }
+.global-value-grid p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.55; }
+.global-source-note { margin:24px 0; color:var(--muted); font-size:.82rem; line-height:1.65; }
+.team-profile-card { margin:22px 0; padding:24px; border:1px solid rgba(255,255,255,.1); border-radius:18px; background:rgba(15,17,23,.86); }
+.team-profile-card h2 { margin-top:0; }
+.team-detail-list { display:grid; gap:12px; margin:18px 0; }
+.team-detail-list div { display:grid; grid-template-columns:minmax(140px,.7fr) minmax(0,1.3fr); gap:14px; padding-bottom:10px; border-bottom:1px solid rgba(255,255,255,.07); }
+.team-detail-list dt { color:var(--muted); font-size:.86rem; }
+.team-detail-list dd { margin:0; font-size:.9rem; overflow-wrap:anywhere; }
+.team-source-links { margin:16px 0 0; }
+.verified-profile-label { display:inline-flex; padding:6px 10px; border-radius:999px; color:#b6f0c2; background:rgba(54,150,83,.12); border:1px solid rgba(54,150,83,.3); font-size:.75rem; white-space:nowrap; }
+.recruitment-status { display:inline-flex; padding:8px 12px; border-radius:10px; color:#b6f0c2; background:rgba(54,150,83,.12); font-weight:700; }
+.team-contact-actions,.team-opportunity-tags,.team-social-links { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0; }
+.team-social-links { list-style:none; padding:0; }
+.team-social-links a { color:#ff7771; font-weight:600; text-decoration:none; }
+.team-opportunity-tags span { padding:7px 10px; border:1px solid rgba(255,255,255,.12); border-radius:999px; color:var(--muted); font-size:.8rem; }
+.team-verified-date,.team-contact-safety { color:var(--muted); font-size:.82rem; line-height:1.6; }
+.team-profile-navigation { display:flex; flex-wrap:wrap; gap:12px 20px; margin:22px 0; }
+.claim-form-card { max-width:900px; margin-left:auto; margin-right:auto; }
+.claim-login-form { display:grid; gap:12px; max-width:480px; }
+.claim-profile-form { display:flex; flex-direction:column; gap:18px; }
+.claim-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.claim-form-grid label,.claim-description-label { display:flex; flex-direction:column; gap:7px; color:var(--muted); font-size:.84rem; font-weight:600; }
+.claim-profile-form textarea { resize:vertical; }
+.claim-checkbox-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.claim-checkbox-grid label,.claim-attestation { display:flex; align-items:flex-start; gap:9px; color:var(--muted); font-size:.85rem; line-height:1.5; }
+.claim-checkbox-grid input,.claim-attestation input { margin-top:3px; accent-color:var(--accent); }
+.claim-attestation { padding:14px; border:1px solid rgba(225,6,0,.25); border-radius:12px; }
+@media (max-width:900px) { .global-team-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .global-value-grid { grid-template-columns:1fr; } }
+@media (max-width:640px) {
+  .global-filter-row,.global-team-grid,.claim-form-grid,.claim-checkbox-grid { grid-template-columns:1fr; }
+  .global-directory-search,.team-profile-card,.global-directory-value { padding:18px; }
+  .global-directory-summary { align-items:flex-start; flex-direction:column; }
+  .global-pagination { gap:10px; }
+  .team-detail-list div { grid-template-columns:1fr; gap:4px; }
+  .team-section-heading { align-items:flex-start; flex-direction:column; }
+}
