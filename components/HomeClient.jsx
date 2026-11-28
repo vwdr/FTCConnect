@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Map from "@/components/Map";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -55,13 +55,6 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
   const [email, setEmail] = useState("");
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [addressSuggestions, setAddressSuggestions] = useState([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
-  const [isAddressFocused, setIsAddressFocused] = useState(false);
-  const autocompleteRef = useRef(null);
-  const abortRef = useRef(null);
-  const debounceRef = useRef(null);
 
   const fetchTeams = useCallback(async () => {
     if (!supabase) {
@@ -131,75 +124,6 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
       authListener?.subscription?.unsubscribe();
     };
   }, [fetchTeams]);
-
-  useEffect(() => {
-    if (!isAddressFocused) {
-      return;
-    }
-
-    const query = formData.meetingLocation.trim();
-    if (query.length < 3) {
-      setAddressSuggestions([]);
-      setShowSuggestions(false);
-      setActiveSuggestionIndex(-1);
-      return;
-    }
-
-    if (debounceRef.current) {
-      window.clearTimeout(debounceRef.current);
-    }
-
-    debounceRef.current = window.setTimeout(async () => {
-      if (abortRef.current) {
-        abortRef.current.abort();
-      }
-
-      const controller = new AbortController();
-      abortRef.current = controller;
-      const url = new URL("https://nominatim.openstreetmap.org/search");
-      url.searchParams.set("q", query);
-      url.searchParams.set("format", "json");
-      url.searchParams.set("addressdetails", "1");
-      url.searchParams.set("limit", "6");
-
-      try {
-        const response = await fetch(url.toString(), { signal: controller.signal });
-        if (!response.ok) {
-          setAddressSuggestions([]);
-          setShowSuggestions(false);
-          return;
-        }
-        const data = await response.json();
-        setAddressSuggestions(data || []);
-        setActiveSuggestionIndex(-1);
-        setShowSuggestions(Boolean(data?.length));
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          setAddressSuggestions([]);
-          setShowSuggestions(false);
-        }
-      }
-    }, 250);
-
-    return () => {
-      if (debounceRef.current) {
-        window.clearTimeout(debounceRef.current);
-      }
-    };
-  }, [formData.meetingLocation, isAddressFocused]);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (autocompleteRef.current && !autocompleteRef.current.contains(event.target)) {
-        setShowSuggestions(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, []);
 
   const handleLocate = () => {
     if (!navigator.geolocation) {
@@ -275,37 +199,6 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
   const handleInputChange = (event) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const selectSuggestion = (suggestion) => {
-    setFormData((prev) => ({ ...prev, meetingLocation: suggestion.display_name }));
-    setShowSuggestions(false);
-    setAddressSuggestions([]);
-  };
-
-  const handleAddressKeyDown = (event) => {
-    if (!showSuggestions || addressSuggestions.length === 0) {
-      return;
-    }
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActiveSuggestionIndex((prev) =>
-        prev + 1 >= addressSuggestions.length ? 0 : prev + 1
-      );
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActiveSuggestionIndex((prev) =>
-        prev <= 0 ? addressSuggestions.length - 1 : prev - 1
-      );
-    } else if (event.key === "Enter") {
-      if (activeSuggestionIndex >= 0) {
-        event.preventDefault();
-        selectSuggestion(addressSuggestions[activeSuggestionIndex]);
-      }
-    } else if (event.key === "Escape") {
-      setShowSuggestions(false);
-    }
   };
 
   const handleSubmit = async (event) => {
@@ -548,73 +441,17 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
             </div>
             <div className="field">
               <label htmlFor="team-location">Public team meeting location</label>
-              <div
-                className="autocomplete"
-                ref={autocompleteRef}
-                role="combobox"
-                aria-expanded={showSuggestions}
-                aria-owns="address-suggestions"
-              >
-                <input
-                  id="team-location"
-                  name="meetingLocation"
-                  type="search"
-                  placeholder="Start typing an address"
-                  value={formData.meetingLocation}
-                  onChange={handleInputChange}
-                  onKeyDown={handleAddressKeyDown}
-                  onFocus={() => setIsAddressFocused(true)}
-                  onBlur={() => {
-                    setIsAddressFocused(false);
-                    setShowSuggestions(false);
-                  }}
-                  autoComplete="off"
-                  aria-autocomplete="list"
-                  aria-controls="address-suggestions"
-                  required
-                />
-                <p className="field-hint">Use a school or public venue address, never a student's home address.</p>
-                <button
-                  className="clear-btn"
-                  type="button"
-                  aria-label="Clear address"
-                  onClick={() =>
-                    setFormData((prev) => ({
-                      ...prev,
-                      meetingLocation: "",
-                    }))
-                  }
-                >
-                  &times;
-                </button>
-                <div
-                  className={`suggestions ${showSuggestions ? "show" : ""}`}
-                  id="address-suggestions"
-                  role="listbox"
-                >
-                  {addressSuggestions.map((item, index) => {
-                    const parts = item.display_name.split(",");
-                    const title = parts.shift()?.trim() || item.display_name;
-                    const rest = parts.join(",").trim();
-                    return (
-                      <button
-                        key={`${item.place_id}-${index}`}
-                        type="button"
-                        className={`suggestion ${
-                          index === activeSuggestionIndex ? "active" : ""
-                        }`}
-                        role="option"
-                        aria-selected={index === activeSuggestionIndex}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onClick={() => selectSuggestion(item)}
-                      >
-                        {title}
-                        {rest ? <small>{rest}</small> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <input
+                id="team-location"
+                name="meetingLocation"
+                type="text"
+                placeholder="School or public venue address"
+                value={formData.meetingLocation}
+                onChange={handleInputChange}
+                autoComplete="street-address"
+                required
+              />
+              <p className="field-hint">Use a school or public venue address, never a student's home address. The location is looked up once when the form is submitted.</p>
             </div>
             <div className="field">
               <label htmlFor="team-contact">Public team website or contact channel</label>
