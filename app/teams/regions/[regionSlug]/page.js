@@ -118,7 +118,7 @@ export default async function RegionPage({ params }) {
       </section>
 
       <p className="global-source-note">
-        Team data is sourced from FTCScout's public API. Confirm current details directly with each team.
+        Team data is sourced from FTCScout&apos;s public API. Confirm current details directly with each team.
         FTCConnect is independent and is not affiliated with FIRST or FTCScout.
       </p>
       <Link className="directory-back-link" href="/teams/regions">Browse all regions</Link>
