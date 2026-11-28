@@ -75,6 +75,7 @@ export async function GET(request) {
     if (opportunity === "mentors" && !profile?.seeking_mentors) return false;
     if (opportunity === "sponsors" && !profile?.seeking_sponsors) return false;
     if (opportunity === "collaboration" && !profile?.open_to_collaboration) return false;
+    if (opportunity === "offers" && !(profile?.team_offers || []).length) return false;
     if (!query) return true;
 
     const searchable = [
