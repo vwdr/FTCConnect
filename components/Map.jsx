@@ -215,7 +215,7 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
     map.whenReady(() => {
       map.setView(userLocation, targetZoom);
     });
-  }, [userLocation]);
+  }, [userLocation, userRadiusMiles]);
 
   return <div className="map-canvas" ref={mapContainerRef} />;
 }
