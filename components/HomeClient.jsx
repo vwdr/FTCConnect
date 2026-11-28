@@ -136,7 +136,7 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
       (position) => {
         const coords = [position.coords.latitude, position.coords.longitude];
         setUserLocation(coords);
-        setMapStatus("Showing teams near your location.");
+        setMapStatus("Map centered on your location. Team pins and regional clusters remain visible where they fall within the current map view.");
       },
       () => {
         setMapStatus("Location permission denied.");
