@@ -3,6 +3,7 @@ import {
   getDirectoryRegionGroups,
   getDirectoryTeams,
   getTeamPlace,
+  getVerifiedTeamProfiles,
 } from "@/lib/publicTeams";
 import { SITE_URL } from "@/lib/site";
 
@@ -23,7 +24,13 @@ export const metadata = {
 };
 
 export default async function TeamsDirectoryPage() {
-  const teams = await getDirectoryTeams();
+  const [teams, verifiedProfiles] = await Promise.all([
+    getDirectoryTeams(),
+    getVerifiedTeamProfiles(),
+  ]);
+  const profilesByNumber = new Map(
+    verifiedProfiles.map((profile) => [String(profile.team_number), profile])
+  );
   const officialTeams = teams.filter((team) => team.isOfficialRecord);
   const countries = Array.from(
     new Set(teams.map((team) => getTeamPlace(team).country).filter(Boolean))
@@ -57,6 +64,10 @@ export default async function TeamsDirectoryPage() {
       rookieYear: team.rookieYear || null,
       source: team.source || "Community listing",
       isOfficialRecord: Boolean(team.isOfficialRecord),
+      recruitmentStatus: profilesByNumber.get(String(team.team_number))?.recruitment_status || "not_listed",
+      seekingMentors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_mentors),
+      seekingSponsors: Boolean(profilesByNumber.get(String(team.team_number))?.seeking_sponsors),
+      openToCollaboration: Boolean(profilesByNumber.get(String(team.team_number))?.open_to_collaboration),
     };
     });
 
