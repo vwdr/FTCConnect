@@ -54,7 +54,7 @@ Open http://localhost:3000.
 
 In the Supabase dashboard, open SQL Editor and run supabase.sql. This creates the teams table, row-level security policies, optional verified team profile submissions, and timestamp triggers.
 
-Then run supabase/seed_teams.sql to load the original curated map listings. The original seed set is a small regional subset used for precise map pins; it is not the global directory. The homepage map also groups global records without coordinates into approximate state, province, or country clusters. These regional markers are clearly labeled and do not represent exact team addresses.
+Then run supabase/seed_teams.sql to load the original curated map listings. The original seed set is a small regional subset used for precise map pins; it is not the global directory. The homepage map also groups global records without coordinates into approximate state, province, or country clusters. U.S. state and Canadian province centers are used where available; country-level fallback centers are derived from the mledoze/countries database and attributed under ODbL in DATA_LICENSES.md. These regional markers are clearly labeled and do not represent exact team addresses.
 
 Configure these environment variables in .env.local and in Vercel:
 
