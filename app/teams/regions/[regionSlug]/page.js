@@ -12,12 +12,14 @@ export const revalidate = 21600;
 async function getGroup(params) {
   const { regionSlug } = await params;
   const teams = await getDirectoryTeams();
-  return getDirectoryRegionGroupBySlug(teams, regionSlug);
+  const indexableTeams = teams.filter((team) => team.isIndexable !== false);
+  return getDirectoryRegionGroupBySlug(indexableTeams, regionSlug);
 }
 
 export async function generateStaticParams() {
   const teams = await getDirectoryTeams();
-  return getDirectoryRegionGroups(teams, 3).map((group) => ({
+  const indexableTeams = teams.filter((team) => team.isIndexable !== false);
+  return getDirectoryRegionGroups(indexableTeams, 3).map((group) => ({
     regionSlug: group.slug,
   }));
 }
