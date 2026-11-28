@@ -23,7 +23,8 @@ export default async function CommunityPage() {
       profile.recruitment_status === "accepting" ||
       profile.seeking_mentors ||
       profile.seeking_sponsors ||
-      profile.open_to_collaboration
+      profile.open_to_collaboration ||
+      (profile.team_offers || []).length > 0
     )
     .map((profile) => ({ ...profile, team: teamsByNumber.get(String(profile.team_number)) }));
 
@@ -32,6 +33,7 @@ export default async function CommunityPage() {
     { key: "mentors", title: "Seeking mentors", description: "Teams looking for adult volunteers with technical or organizational experience.", matches: opportunities.filter((p) => p.seeking_mentors) },
     { key: "sponsors", title: "Seeking sponsors", description: "Teams interested in connecting with organizations that can support their program.", matches: opportunities.filter((p) => p.seeking_sponsors) },
     { key: "collaboration", title: "Open to collaboration", description: "Teams open to sharing resources, arranging visits, or connecting with other teams.", matches: opportunities.filter((p) => p.open_to_collaboration) },
+    { key: "offers", title: "Offering resources and activities", description: "Teams willing to share skills, host workshops, or help other robotics programs.", matches: opportunities.filter((p) => (p.team_offers || []).length > 0) },
   ];
 
   return (
@@ -72,6 +74,7 @@ export default async function CommunityPage() {
                       {profile.sponsor_details ? <p>{profile.sponsor_details}</p> : null}
                     </>
                   ) : null}
+                  {category.key === "offers" && profile.team_offers?.length ? <p><strong>Available to share:</strong> {profile.team_offers.join(" · ")}</p> : null}
                   {category.key === "collaboration" ? (
                     <>
                       {profile.collaboration_interests?.length ? <p><strong>Interested in:</strong> {profile.collaboration_interests.join(" · ")}</p> : null}
