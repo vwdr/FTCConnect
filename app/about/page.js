@@ -40,7 +40,7 @@ export default function AboutPage() {
       </section>
       <section className="directory-section">
         <h2>How FTCConnect complements existing FIRST tools</h2>
-        <p>FIRST already provides official team and event search, location and season filters, public-facing team email options, and mentorship-related team information. FTCScout provides competition statistics and event data. FTCConnect is designed to complement those tools with a richer, shareable team portfolio: recruitment status, sponsor requests, collaboration interests, social channels, code repositories, CAD and robot portfolios, and team-approved contact links in one profile.</p>
+        <p>FIRST already provides official team and event search, location and season filters, public-facing team email options, and mentorship-related team information. FTCScout provides competition statistics and event data. FTCConnect is designed to complement those tools with a richer, shareable team portfolio: recruitment status, sponsor requests, collaboration interests, team-offered resources, social channels, code repositories, CAD and robot portfolios, and team-approved contact links in one profile.</p>
         <ul className="about-link-list">
           <li><a href="https://www.firstinspires.org/team-event-search" target="_blank" rel="noopener noreferrer">FIRST Teams &amp; Events Search</a></li>
           <li><a href="https://ftcscout.org/" target="_blank" rel="noopener noreferrer">FTCScout team and event statistics</a></li>
