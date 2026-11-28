@@ -1,27 +1,46 @@
 # FTCConnect
 
-FTCConnect is an independent community directory and interactive map for discovering FIRST Tech Challenge (FTC) robotics teams.
+FTCConnect is an independent global discovery and community platform for FIRST Tech Challenge (FTC) robotics teams.
 
-## Current directory coverage
+## Product direction
 
-The initial seeded directory focuses on New Jersey and nearby regional teams. The first dataset contains 112 public team listings compiled from FTCScout on October 17, 2026. It is not a complete national registry, and team details can change.
+FTCConnect complements official FIRST team/event search and FTCScout statistics by focusing on the connection layer:
+- Global team search by team number, name, school, country, state, and province.
+- Public team profiles with school affiliation, sponsors, rookie year, and official website.
+- Team-managed contact channels, shown only after manual verification.
+- Recruitment status and requests for mentors or sponsors.
+- Team-to-team collaboration signals and public code/CAD/robot portfolio links.
+- Regional directories generated from available team records.
 
-The public website includes:
-- An interactive map of public FTC team listings.
-- A regional team directory.
-- A New Jersey directory with selected city-level directories where there are at least three curated public listings.
-- Individual team profiles.
-- A workflow for teams to submit or associate a public listing.
+## Data sources and coverage
+
+The global team directory uses the public FTCScout REST API:
+- API: https://ftcscout-api.mmathijs.nl/rest/v1
+- Team search: /teams/search
+- Team details: /teams/:number
+- API documentation: https://ftcscout.mmathijs.nl/api
+
+FTCScout documents the team search endpoint as the route for retrieving all teams. FTCConnect caches this upstream response for 24 hours to reduce load and respect API rate limits. Team location fields are supplied by the source; FTCConnect does not invent missing states, countries, websites, or contact details.
+
+The FIRST Tech Challenge API is not currently integrated directly. FIRST requires API credentials, asks developers to link back to its API information page, and prohibits commercial use of data obtained through that API. Review all applicable terms before any commercial use or large-scale redistribution of third-party data.
 
 FTCConnect is independent and is not affiliated with or endorsed by FIRST or FTCScout.
 
-## Data source
+## Team contact information and profile verification
 
-Initial seeded team records were compiled from public FTCScout data. See supabase/seed_teams.sql for the source date and inclusion notes. The public directory links to FTCScout so visitors can verify team details.
+Team registration data does not reliably contain public email addresses or recruitment contacts. FTCConnect does not scrape or guess personal contact details.
+
+A team representative can claim a profile and submit:
+- An adult-managed public team email or contact form.
+- Official website and public social channels.
+- GitHub, CAD, or robot portfolio links.
+- Recruitment status, mentor needs, sponsor needs, and collaboration interests.
+
+Submitted details are private until manually verified. The representative must attest that they are authorized to publish the details and that the channels are approved for public use. Do not publish students' personal phone numbers, email addresses, home addresses, or private social accounts.
+
+To enable this feature, run the latest supabase.sql in the Supabase SQL Editor. Claims are stored in public.team_profiles with verification_status='pending'. Review a claim before setting verification_status='verified' and verified_at=now() in Supabase. Only verified profiles are publicly readable.
 
 ## Local development
-
-Install dependencies and start the development server:
 
     npm install
     npm run dev
@@ -30,25 +49,27 @@ Open http://localhost:3000.
 
 ## Supabase setup
 
-In the Supabase dashboard, open SQL Editor and run:
+In the Supabase dashboard, open SQL Editor and run supabase.sql. This creates the teams table, row-level security policies, optional verified team profile submissions, and timestamp triggers.
 
-1. supabase.sql — creates the teams table, row-level security policies, and support for unclaimed seeded listings.
-2. supabase/seed_teams.sql — loads the initial public team listings. Safe to re-run; it updates existing seeded rows.
+Then run supabase/seed_teams.sql to load the original curated map listings. The original seed set is a small regional subset used for map pins; it is not the global directory.
 
-Configure these environment variables in .env.local and in the deployment environment:
+Configure these environment variables in .env.local and in Vercel:
 
 - NEXT_PUBLIC_SUPABASE_URL
 - NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-The anon key is intended for browser use and access is constrained by the table's row-level security policies.
+The anon key is intended for browser use and access is constrained by row-level security policies.
 
-## SEO and indexing
+## Global data and SEO
 
+- lib/ftcScout.js retrieves and caches public FTCScout team data.
+- app/api/directory/teams/route.js supports search and country/state filters.
+- app/teams is the global team finder.
+- app/teams/regions provides country/state/province directories where there are at least three indexable teams.
+- app/sitemap.js includes indexable global team profiles and regional pages.
 - app/robots.js publishes the sitemap location.
-- app/sitemap.js lists the homepage, About page, regional directory, New Jersey directory, and selected city directories.
-- Public seeded team profiles are linked from the New Jersey directory. User-submitted individual profile pages remain noindex until an explicit indexing-consent flow is implemented.
-- Verify ownership and monitor crawling/indexing through Google Search Console.
+- User-submitted profiles are not indexed until they correspond to a public team record or have a verified profile.
 
 ## Deployment
 
-The project is configured for Next.js deployment on Vercel. Review the Vercel preview generated for each pull request before merging changes to main.
+The project is configured for Next.js deployment on Vercel. Review the Vercel preview and build checks before merging changes to main.
