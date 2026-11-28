@@ -613,12 +613,12 @@ export default function HomeClient({ initialTeams = [] }) {
               </div>
             </div>
             <div className="field">
-              <label htmlFor="team-contact">Application link or contact info</label>
+              <label htmlFor="team-contact">Public team website or contact channel</label>
               <input
                 id="team-contact"
                 name="contactInfo"
                 type="text"
-                placeholder="https://... or @discord / email / phone"
+                placeholder="Public team website or contact channel"
                 value={formData.contactInfo}
                 onChange={handleInputChange}
                 required
