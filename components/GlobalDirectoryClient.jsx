@@ -159,6 +159,7 @@ export default function GlobalDirectoryClient({
           </button>
         </div>
 
+        <p className="global-filter-hint">Opportunity filters and contact links use only team-submitted information that has been manually verified.</p>
         <div className="global-directory-summary">
           <p>
             <strong>{total.toLocaleString()}</strong> matching teams
