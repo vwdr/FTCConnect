@@ -152,6 +152,7 @@ export default function GlobalDirectoryClient({
               <option value="mentors">Seeking mentors</option>
               <option value="sponsors">Seeking sponsors</option>
               <option value="collaboration">Open to collaboration</option>
+              <option value="offers">Offering resources / workshops</option>
             </select>
           </label>
           <button className="btn ghost" type="button" onClick={clearFilters} disabled={!hasFilters}>
@@ -197,6 +198,7 @@ export default function GlobalDirectoryClient({
                 {team.mentorSkills?.length ? <p className="team-card-opportunity-detail"><strong>Mentor skills:</strong> {team.mentorSkills.slice(0, 3).join(" · ")}</p> : null}
                 {team.sponsorNeeds?.length ? <p className="team-card-opportunity-detail"><strong>Sponsor needs:</strong> {team.sponsorNeeds.slice(0, 3).join(" · ")}</p> : null}
                 {team.collaborationInterests?.length ? <p className="team-card-opportunity-detail"><strong>Collaboration:</strong> {team.collaborationInterests.slice(0, 3).join(" · ")}</p> : null}
+                {team.teamOffers?.length ? <p className="team-card-opportunity-detail"><strong>Can offer:</strong> {team.teamOffers.slice(0, 3).join(" · ")}</p> : null}
                 <div className="global-team-meta">
                   {team.rookieYear ? <span>Rookie year {team.rookieYear}</span> : null}
                   {team.sponsors?.length ? <span>{team.sponsors.slice(0, 2).join(" · ")}</span> : null}
