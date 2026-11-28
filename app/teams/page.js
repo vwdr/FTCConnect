@@ -97,7 +97,7 @@ export default async function TeamsDirectoryPage() {
           Explore team profiles and connect through contact channels that teams choose to publish.
         </p>
         <p className="directory-count">
-          {officialTeams.length.toLocaleString()} public team records · {countries.length} countries · {regions.length} regions
+          {teams.length.toLocaleString()} team listings · {countries.length} countries · {regions.length} regions
         </p>
       </header>
 
