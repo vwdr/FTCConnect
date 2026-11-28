@@ -299,6 +299,10 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
 
         <section className="map-wrap" aria-label="FTC team map">
           <Map teams={mapPoints} userLocation={userLocation} userRadiusMiles={15} />
+          <div className="map-legend" aria-label="Map legend">
+            <span className="map-legend-item"><i className="map-legend-pin" aria-hidden="true" />Precise team location</span>
+            <span className="map-legend-item"><i className="map-legend-cluster" aria-hidden="true">#</i>Approximate regional count</span>
+          </div>
           <div className="map-overlay">{mapStatus}</div>
         </section>
 
