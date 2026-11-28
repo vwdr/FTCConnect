@@ -80,7 +80,7 @@ export default function TeamProfileClaimForm({ teamNumber, teamName }) {
     setStatus("Sending sign-in link…");
     const { error } = await supabase.auth.signInWithOtp({
       email: emailForLogin.trim(),
-      options: { emailRedirectTo: window.location.href },
+      options: { emailRedirectTo: window.location.origin },
     });
     setStatus(error ? error.message : "Check your inbox for the secure sign-in link.");
     setBusy(false);
@@ -147,7 +147,7 @@ export default function TeamProfileClaimForm({ teamNumber, teamName }) {
     return (
       <section className="team-profile-card claim-form-card">
         <h2>Sign in as a team representative</h2>
-        <p>Use a team-managed email address to receive a secure sign-in link.</p>
+        <p>Use a team-managed email address to receive a secure sign-in link. After signing in, return to this page to submit the profile.</p>
         <form className="claim-login-form" onSubmit={sendLoginLink}>
           <label htmlFor="claim-login-email">Team-managed email</label>
           <input
