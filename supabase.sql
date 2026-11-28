@@ -94,6 +94,18 @@ create table if not exists public.team_profiles (
   verified_at timestamptz
 );
 
+-- Extend verified profiles with actionable, structured opportunity information.
+-- These ADD COLUMN statements are safe to run against an existing project.
+alter table public.team_profiles
+  add column if not exists recruitment_details text,
+  add column if not exists mentor_skills text[] not null default '{}',
+  add column if not exists mentor_details text,
+  add column if not exists sponsor_needs text[] not null default '{}',
+  add column if not exists sponsor_details text,
+  add column if not exists collaboration_interests text[] not null default '{}',
+  add column if not exists collaboration_details text,
+  add column if not exists team_offers text[] not null default '{}';
+
 create index if not exists team_profiles_verification_status_idx
   on public.team_profiles(verification_status);
 
