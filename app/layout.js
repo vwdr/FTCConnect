@@ -18,11 +18,11 @@ const space = Space_Grotesk({
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "FTCConnect | Find FIRST Tech Challenge Teams Near You",
+    default: "FTCConnect | Discover FIRST Tech Challenge Teams Worldwide",
     template: "%s | FTCConnect",
   },
   description:
-    "Discover FIRST Tech Challenge (FTC) robotics teams near you. Explore public team listings and connect with the FTC community through FTCConnect.",
+    "Discover FIRST Tech Challenge teams around the world. Search by country, state, school, or team number and connect through team-published profiles.",
   applicationName: SITE_NAME,
   verification: {
     google: "X3R1nhw6UC0PxS2_nTNftxEgWN7qB17yH2avv0TJcWg",
@@ -35,15 +35,15 @@ export const metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "FTCConnect | Find FIRST Tech Challenge Teams Near You",
+    title: "FTCConnect | Discover FIRST Tech Challenge Teams Worldwide",
     description:
-      "Discover FIRST Tech Challenge robotics teams, browse public team listings, and connect with the FTC community.",
+      "Discover FIRST Tech Challenge teams worldwide, explore public team profiles, and connect with the global robotics community.",
   },
   twitter: {
     card: "summary",
-    title: "FTCConnect | Find FIRST Tech Challenge Teams Near You",
+    title: "FTCConnect | Discover FIRST Tech Challenge Teams Worldwide",
     description:
-      "Discover FIRST Tech Challenge robotics teams, browse public team listings, and connect with the FTC community.",
+      "Discover FIRST Tech Challenge teams worldwide, explore public team profiles, and connect with the global robotics community.",
   },
   robots: {
     index: true,
