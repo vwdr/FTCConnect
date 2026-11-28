@@ -100,7 +100,7 @@ export default async function RegionPage({ params }) {
             </h2>
             {team.schoolName ? <p className="global-team-school">{team.schoolName}</p> : null}
             <p className="global-team-location">
-              {[team.city, team.state, team.country].filter(Boolean).join(", ")}
+              {getTeamLocation(team)}
             </p>
             <div className="global-team-meta">
               {team.rookieYear ? <span>Rookie year {team.rookieYear}</span> : null}
