@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import Map from "@/components/Map";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -302,7 +303,7 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
         </section>
 
         <div className="cta-row">
-          <a className="btn primary" href="/teams">Search global directory</a>
+          <Link className="btn primary" href="/teams">Search global directory</Link>
           <button className="btn ghost" onClick={handleLocate}>
             Use my location
           </button>
@@ -323,16 +324,16 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
             <p>
               Search teams by number, name, school, country, state, or province. Explore team profiles and find verified recruitment, mentorship, sponsorship, and collaboration opportunities.
             </p>
-            <a className="btn primary" href="/teams">Explore the FTC team directory</a>
+            <Link className="btn primary" href="/teams">Explore the FTC team directory</Link>
           </div>
           <div className="directory-featured">
             <h3>Explore FTCConnect</h3>
             <ul>
-              <li><a href="/teams">Search teams worldwide <span>By team number, school, and location</span></a></li>
-              <li><a href="/teams/regions">Browse regions <span>Countries, states, and provinces</span></a></li>
-              <li><a href="/community">Find community opportunities <span>Recruitment, mentors, sponsors, and collaboration</span></a></li>
+              <li><Link href="/teams">Search teams worldwide <span>By team number, school, and location</span></Link></li>
+              <li><Link href="/teams/regions">Browse regions <span>Countries, states, and provinces</span></Link></li>
+              <li><Link href="/community">Find community opportunities <span>Recruitment, mentors, sponsors, and collaboration</span></Link></li>
             </ul>
-            <a className="directory-all-link" href="/about">How FTCConnect works</a>
+            <Link className="directory-all-link" href="/about">How FTCConnect works</Link>
           </div>
         </section>
 
@@ -367,9 +368,9 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
           or affiliated with FIRST.
         </p>
         <p className="site-footer-links">
-          <a href="/about">About FTCConnect and its data sources</a>
-          <a href="/teams">Search the global team directory</a>
-          <a href="/community">Community opportunities</a>
+          <Link href="/about">About FTCConnect and its data sources</Link>
+          <Link href="/teams">Search the global team directory</Link>
+          <Link href="/community">Community opportunities</Link>
         </p>
 
         {isSignedIn ? (
@@ -387,7 +388,7 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
                         {team.name} {team.team_number ? `#${team.team_number}` : ""}
                       </h3>
                       <span>{team.address}</span>
-                      <p><a href={"/teams/" + encodeURIComponent(team.team_number)}>View profile / add verified contacts</a></p>
+                      <p><Link href={"/teams/" + encodeURIComponent(team.team_number)}>View profile / add verified contacts</Link></p>
                     </div>
                     <button
                       className="btn ghost"
@@ -451,7 +452,7 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
                 autoComplete="street-address"
                 required
               />
-              <p className="field-hint">Use a school or public venue address, never a student's home address. The location is looked up once when the form is submitted.</p>
+              <p className="field-hint">Use a school or public venue address, never a student&apos;s home address. The location is looked up once when the form is submitted.</p>
             </div>
             <div className="field">
               <label htmlFor="team-contact">Public team website or contact channel</label>
@@ -464,7 +465,7 @@ export default function HomeClient({ initialTeams = [], initialMapPoints = [], i
                 onChange={handleInputChange}
                 required
               />
-              <p className="field-hint">Use only team-managed public contact channels. Do not enter students' personal email addresses or phone numbers.</p>
+              <p className="field-hint">Use only team-managed public contact channels. Do not enter students&apos; personal email addresses or phone numbers.</p>
             </div>
             <div className="field full">
               <label htmlFor="team-description">Description</label>
