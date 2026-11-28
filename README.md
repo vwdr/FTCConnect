@@ -1,45 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FTCConnect
 
-## Getting Started
+FTCConnect is an independent community directory and interactive map for discovering FIRST Tech Challenge (FTC) robotics teams.
 
-First, run the development server:
+## Current directory coverage
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+The initial seeded directory focuses on New Jersey and nearby regional teams. The first dataset contains 112 public team listings compiled from FTCScout on October 17, 2026. It is not a complete national registry, and team details can change.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The public website includes:
+- An interactive map of public FTC team listings.
+- A regional team directory.
+- A New Jersey directory with selected city-level directories where there are at least three curated public listings.
+- Individual team profiles.
+- A workflow for teams to submit or associate a public listing.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+FTCConnect is independent and is not affiliated with or endorsed by FIRST or FTCScout.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Data source
 
-## Database setup
+Initial seeded team records were compiled from public FTCScout data. See supabase/seed_teams.sql for the source date and inclusion notes. The public directory links to FTCScout so visitors can verify team details.
 
-In the Supabase dashboard, open **SQL Editor** and run, in order:
+## Local development
 
-1. `supabase.sql` – creates the `teams` table, RLS policies, and allows unowned (seeded) listings.
-2. `supabase/seed_teams.sql` – loads 112 active NJ-region FTC teams sourced from [FTCScout](https://ftcscout.org). Safe to re-run; it updates existing seeded rows.
+Install dependencies and start the development server:
 
-Seeded listings have no owner. When a team links itself through the app, its own listing replaces the seeded one on the map.
+    npm install
+    npm run dev
 
-## Learn More
+Open http://localhost:3000.
 
-To learn more about Next.js, take a look at the following resources:
+## Supabase setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+In the Supabase dashboard, open SQL Editor and run:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. supabase.sql — creates the teams table, row-level security policies, and support for unclaimed seeded listings.
+2. supabase/seed_teams.sql — loads the initial public team listings. Safe to re-run; it updates existing seeded rows.
 
-## Deploy on Vercel
+Configure these environment variables in .env.local and in the deployment environment:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- NEXT_PUBLIC_SUPABASE_URL
+- NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The anon key is intended for browser use and access is constrained by the table's row-level security policies.
+
+## SEO and indexing
+
+- app/robots.js publishes the sitemap location.
+- app/sitemap.js lists the homepage, About page, regional directory, New Jersey directory, and selected city directories.
+- Public seeded team profiles are linked from the New Jersey directory. User-submitted individual profile pages remain noindex until an explicit indexing-consent flow is implemented.
+- Verify ownership and monitor crawling/indexing through Google Search Console.
+
+## Deployment
+
+The project is configured for Next.js deployment on Vercel. Review the Vercel preview generated for each pull request before merging changes to main.
