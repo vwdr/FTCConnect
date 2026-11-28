@@ -2,16 +2,12 @@ import Link from "next/link";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata = {
-  title: "About FTCConnect | Directory Sources and Coverage",
-  description:
-    "Learn how FTCConnect helps students, families, mentors, and coaches discover FIRST Tech Challenge teams, where directory data comes from, and how coverage is maintained.",
-  alternates: {
-    canonical: "/about",
-  },
+  title: "About FTCConnect | Global Robotics Community",
+  description: "Learn how FTCConnect helps teams, students, mentors, and sponsors discover FIRST Tech Challenge programs and build connections across the global robotics community.",
+  alternates: { canonical: "/about" },
   openGraph: {
     title: "About FTCConnect",
-    description:
-      "Learn about FTCConnect's purpose, public data sources, regional coverage, and listing practices.",
+    description: "A global directory and community platform for discovering FIRST Tech Challenge teams and opportunities.",
     url: SITE_URL + "/about",
     type: "website",
   },
@@ -28,96 +24,41 @@ export default function AboutPage() {
 
   return (
     <main className="directory-page about-page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
-        }}
-      />
-
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <nav className="directory-breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">FTCConnect</Link>
-        <span aria-hidden="true">/</span>
-        <span>About</span>
+        <Link href="/">FTCConnect</Link><span aria-hidden="true">/</span><span>About</span>
       </nav>
-
       <header className="directory-header">
         <p className="eyebrow">About the platform</p>
-        <h1>About FTCConnect</h1>
-        <p>
-          FTCConnect is an independent community directory designed to help students, families,
-          mentors, and coaches discover FIRST Tech Challenge robotics teams and connect with
-          their local robotics community.
-        </p>
+        <h1>One place to discover and connect with FTC teams</h1>
+        <p>FTCConnect is an independent community platform for discovering FIRST Tech Challenge teams, learning about their programs, and finding opportunities to connect with the people who build and support them.</p>
       </header>
-
       <section className="directory-section">
-        <h2>What FTCConnect provides</h2>
-        <p>
-          The platform combines an interactive team map with public team listings and individual
-          team profiles. Visitors can explore teams by location, review available program
-          information, and follow a team's public website or profile when one is available.
-          Teams can also submit a public listing through the Link your team feature.
-        </p>
+        <h2>What FTCConnect is designed to do</h2>
+        <p>The global directory lets visitors search teams by number, name, school, country, state, and province. Team profiles bring together school affiliation, sponsors, rookie year, public websites, and team-approved contact channels.</p>
+        <p>Teams can claim profiles and publish recruitment status, mentor or sponsor needs, collaboration interests, social channels, code repositories, and CAD or robot portfolios. Contact details remain private until an authorized adult representative has been verified.</p>
       </section>
-
       <section className="directory-section">
-        <h2>Data sources and coverage</h2>
-        <p>
-          The initial seeded directory was compiled from public FTCScout team data on October 17,
-          2026. The first dataset focuses on New Jersey and nearby regional teams. It is a
-          developing regional directory, not a complete registry of every FIRST Tech Challenge
-          team in the United States.
-        </p>
-        <p>
-          FTCScout is an independent community resource. FIRST Tech Challenge is a program of
-          FIRST. FTCConnect is not affiliated with or endorsed by FIRST or FTCScout.
-        </p>
+        <h2>How FTCConnect complements existing FIRST tools</h2>
+        <p>FIRST provides official team and event search, while FTCScout provides detailed competition statistics and an API. FTCConnect focuses on the connection layer: team-managed public profiles, recruitment discovery, mentorship and sponsorship needs, and team-to-team collaboration.</p>
         <ul className="about-link-list">
-          <li>
-            <a href="https://ftcscout.org/" target="_blank" rel="noopener noreferrer">
-              FTCScout public team listings
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.firstinspires.org/robotics/ftc"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              FIRST Tech Challenge
-            </a>
-          </li>
+          <li><a href="https://www.firstinspires.org/team-event-search" target="_blank" rel="noopener noreferrer">FIRST Teams &amp; Events Search</a></li>
+          <li><a href="https://ftcscout.org/" target="_blank" rel="noopener noreferrer">FTCScout team and event statistics</a></li>
+          <li><a href="https://ftcscout.mmathijs.nl/api" target="_blank" rel="noopener noreferrer">FTCScout API documentation</a></li>
+          <li><a href="https://ftc-events.firstinspires.org/services/API" target="_blank" rel="noopener noreferrer">FIRST Tech Challenge API information</a></li>
         </ul>
       </section>
-
       <section className="directory-section">
-        <h2>Accuracy and updates</h2>
-        <p>
-          Team names, locations, websites, contacts, and season participation can change. Public
-          listings are provided for discovery and may be incomplete or out of date. Confirm
-          current details directly with the team before relying on them.
-        </p>
-        <p>
-          If you represent a team, use the Link your team feature on the homepage to submit or
-          associate a public listing with your team. User-submitted individual profile pages are
-          not currently included in search-engine indexing while FTCConnect develops an explicit
-          indexing-consent process.
-        </p>
+        <h2>Data sources, accuracy, and attribution</h2>
+        <p>Public team registration and competition records are sourced from FTCScout's public API and refreshed periodically. Team websites and other public details may be incomplete or out of date. Team-managed contact information and opportunity flags are submitted by representatives and displayed only after manual verification.</p>
+        <p>FTCConnect is not an official FIRST website and is not affiliated with or endorsed by FIRST or FTCScout. FIRST and FTCScout remain the sources for official program information and competition statistics.</p>
+        <p>The FIRST Tech Challenge API requires credentials and its published terms prohibit commercial use. FTCConnect does not currently use that API directly. Any future commercial use or large-scale redistribution of third-party data requires review of the applicable terms and permissions.</p>
       </section>
-
       <section className="directory-section">
-        <h2>Explore the directory</h2>
-        <p>
-          Start with the regional directory or browse the current New Jersey team listings.
-        </p>
+        <h2>Explore FTCConnect</h2>
         <div className="about-actions">
-          <Link className="btn primary" href="/teams">
-            Explore FTC teams
-          </Link>
-          <Link className="btn ghost" href="/teams/new-jersey">
-            Browse New Jersey teams
-          </Link>
+          <Link className="btn primary" href="/teams">Search the global directory</Link>
+          <Link className="btn ghost" href="/community">Explore community opportunities</Link>
         </div>
       </section>
     </main>
