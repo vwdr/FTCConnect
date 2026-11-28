@@ -26,7 +26,7 @@ export default async function TeamsDirectoryPage() {
   const teams = await getDirectoryTeams();
   const officialTeams = teams.filter((team) => team.isOfficialRecord);
   const countries = Array.from(
-    new Set(teams.map((team) => String(team.country || "").trim()).filter(Boolean))
+    new Set(teams.map((team) => getTeamPlace(team).country).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b));
   const regions = getDirectoryRegionGroups(teams, 1).map((group) => ({
     slug: group.slug,
