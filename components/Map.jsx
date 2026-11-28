@@ -128,16 +128,18 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
       }
 
       if (team.kind === "region") {
-        const marker = L.circleMarker([team.lat, team.lng], {
-          radius: Math.min(20, 8 + Math.log2(Math.max(1, team.count)) * 2),
-          color: accentRef.current,
-          fillColor: accentRef.current,
-          fillOpacity: 0.55,
-          weight: 2,
-        }).addTo(map);
+        const count = Number(team.count) || 0;
+        const countLabel = count >= 1000 ? (count / 1000).toFixed(1) + "k" : String(count);
+        const regionIcon = L.divIcon({
+          className: "region-cluster-marker",
+          html: `<span class="region-cluster-badge" role="img" aria-label="${count.toLocaleString()} teams in approximate region" title="${count.toLocaleString()} teams in approximate region">${escapeHtml(countLabel)}</span>`,
+          iconSize: [36, 28],
+          iconAnchor: [18, 14],
+          popupAnchor: [0, -14],
+        });
+        const marker = L.marker([team.lat, team.lng], { icon: regionIcon }).addTo(map);
         const label = escapeHtml(team.label || team.country || "Region");
         const precision = escapeHtml(team.precision || "regional");
-        const count = Number(team.count) || 0;
         const href = typeof team.href === "string" && team.href.startsWith("/")
           ? escapeHtml(team.href)
           : "/teams";
