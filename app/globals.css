@@ -1057,7 +1057,7 @@ textarea:focus-visible {
 .global-search-label,.global-filter-row label span { display:block; margin-bottom:8px; color:var(--muted); font-size:.84rem; font-weight:600; }
 .global-search-input,.global-filter-row select,.claim-profile-form input,.claim-profile-form select,.claim-profile-form textarea,.claim-login-form input { width:100%; min-width:0; border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:12px 14px; color:var(--text); background:#0b0d12; }
 .global-search-input { font-size:1.05rem; padding:15px 16px; }
-.global-filter-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:14px; margin-top:16px; }
+.global-filter-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; gap:14px; margin-top:16px; }
 .global-filter-row label { min-width:0; }
 .global-filter-row select:disabled { opacity:.55; }
 .global-directory-summary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; color:var(--muted); font-size:.88rem; }
