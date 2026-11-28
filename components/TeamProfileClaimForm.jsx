@@ -209,7 +209,7 @@ export default function TeamProfileClaimForm({ teamNumber, teamName }) {
     } catch (error) {
       setStatus(
         error.message.includes("team_profiles")
-          ? "The team profile database table is not installed yet. The site owner must run the latest supabase.sql migration."
+          ? "The team profile database schema is not ready. Run supabase.sql, then supabase/migrations/20261128_team_opportunity_details.sql in the Supabase SQL Editor."
           : error.message
       );
     } finally {
