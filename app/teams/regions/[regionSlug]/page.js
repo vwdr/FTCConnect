@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   getDirectoryRegionGroupBySlug,
-  getDirectoryRegionGroups,
   getDirectoryTeams,
 } from "@/lib/publicTeams";
 import { SITE_URL } from "@/lib/site";
@@ -16,13 +15,6 @@ async function getGroup(params) {
   return getDirectoryRegionGroupBySlug(indexableTeams, regionSlug);
 }
 
-export async function generateStaticParams() {
-  const teams = await getDirectoryTeams();
-  const indexableTeams = teams.filter((team) => team.isIndexable !== false);
-  return getDirectoryRegionGroups(indexableTeams, 3).map((group) => ({
-    regionSlug: group.slug,
-  }));
-}
 
 export async function generateMetadata({ params }) {
   const group = await getGroup(params);
