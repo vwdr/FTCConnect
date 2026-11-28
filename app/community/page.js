@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getDirectoryTeams, getVerifiedTeamProfiles } from "@/lib/publicTeams";
+import { getDirectoryTeams, getTeamLocation, getVerifiedTeamProfiles } from "@/lib/publicTeams";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 1800;
@@ -52,7 +52,7 @@ export default async function CommunityPage() {
           <div className="global-team-grid">
             {category.matches.map((profile) => {
               const teamName = profile.team?.name || profile.team_name;
-              const location = profile.team ? [profile.team.city, profile.team.state, profile.team.country].filter(Boolean).join(", ") : "";
+              const location = profile.team ? getTeamLocation(profile.team) : "";
               return (
                 <article className="global-team-card" key={profile.team_number + category.title}>
                   <div className="global-team-card-top"><span className="global-team-kicker">Verified team profile</span><span className="global-team-number">#{profile.team_number}</span></div>
