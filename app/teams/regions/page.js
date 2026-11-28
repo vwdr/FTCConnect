@@ -22,7 +22,8 @@ export const metadata = {
 
 export default async function RegionsDirectoryPage() {
   const teams = await getDirectoryTeams();
-  const groups = getDirectoryRegionGroups(teams, 3);
+  const indexableTeams = teams.filter((team) => team.isIndexable !== false);
+  const groups = getDirectoryRegionGroups(indexableTeams, 3);
   const countries = Array.from(
     new Set(groups.map((group) => group.country).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b));
