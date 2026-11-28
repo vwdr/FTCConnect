@@ -193,6 +193,10 @@ export default function GlobalDirectoryClient({
                     {team.openToCollaboration ? <span>Open to collaboration</span> : null}
                   </div>
                 ) : null}
+                {team.recruitmentDetails ? <p className="team-card-opportunity-detail"><strong>Recruitment:</strong> {team.recruitmentDetails}</p> : null}
+                {team.mentorSkills?.length ? <p className="team-card-opportunity-detail"><strong>Mentor skills:</strong> {team.mentorSkills.slice(0, 3).join(" · ")}</p> : null}
+                {team.sponsorNeeds?.length ? <p className="team-card-opportunity-detail"><strong>Sponsor needs:</strong> {team.sponsorNeeds.slice(0, 3).join(" · ")}</p> : null}
+                {team.collaborationInterests?.length ? <p className="team-card-opportunity-detail"><strong>Collaboration:</strong> {team.collaborationInterests.slice(0, 3).join(" · ")}</p> : null}
                 <div className="global-team-meta">
                   {team.rookieYear ? <span>Rookie year {team.rookieYear}</span> : null}
                   {team.sponsors?.length ? <span>{team.sponsors.slice(0, 2).join(" · ")}</span> : null}
