@@ -5,16 +5,14 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Find FIRST Tech Challenge Teams Near You",
+  title: "Discover FIRST Tech Challenge Teams Worldwide",
   description:
-    "Discover FIRST Tech Challenge (FTC) robotics teams near you. Browse public team listings, explore New Jersey FTC teams, and connect with the robotics community.",
-  alternates: {
-    canonical: "/",
-  },
+    "Search FIRST Tech Challenge teams around the world, explore public team profiles, and connect through team-published recruitment, mentorship, sponsorship, and collaboration opportunities.",
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "FTCConnect | Find FIRST Tech Challenge Teams Near You",
+    title: "FTCConnect | Discover FTC Teams Worldwide",
     description:
-      "Discover FIRST Tech Challenge robotics teams, browse public team listings, and connect with the FTC community.",
+      "A global team directory and community platform for FIRST Tech Challenge robotics.",
     url: SITE_URL,
     siteName: SITE_NAME,
     type: "website",
@@ -32,7 +30,7 @@ export default async function Home() {
         name: SITE_NAME,
         url: SITE_URL,
         description:
-          "An independent community directory for discovering and connecting with FIRST Tech Challenge robotics teams.",
+          "An independent global community platform for discovering and connecting with FIRST Tech Challenge robotics teams.",
       },
       {
         "@type": "WebSite",
@@ -40,7 +38,7 @@ export default async function Home() {
         name: SITE_NAME,
         url: SITE_URL,
         publisher: { "@id": SITE_URL + "/#organization" },
-        inLanguage: "en-US",
+        inLanguage: "en",
       },
     ],
   };
