@@ -8,8 +8,11 @@ FTCConnect complements official FIRST team/event search and FTCScout statistics 
 - Global team search by team number, name, school, country, state, and province.
 - Public team profiles with school affiliation, sponsors, rookie year, and official website.
 - Team-managed contact channels, shown only after manual verification.
-- Recruitment status and requests for mentors or sponsors.
-- Team-to-team collaboration signals and public code/CAD/robot portfolio links.
+- Detailed recruitment information and structured mentor skill needs.
+- Sponsor needs across funding, materials, equipment, software, workspace, and travel.
+- Team-to-team collaboration interests such as scrimmages, joint build sessions, workshops, outreach, and resource sharing.
+- Team offers such as peer mentoring, workshops, scrimmages, and public CAD/code resources.
+- Public code/CAD/robot portfolio links.
 - Regional directories generated from available team records.
 
 ## Data sources and coverage
@@ -38,7 +41,7 @@ A team representative can claim a profile and submit:
 
 Submitted details are private until manually verified. The representative must attest that they are authorized to publish the details and that the channels are approved for public use. Do not publish students' personal phone numbers, email addresses, home addresses, or private social accounts.
 
-To enable this feature, run the latest supabase.sql in the Supabase SQL Editor. Claims are stored in public.team_profiles with verification_status='pending'. Review a claim before setting verification_status='verified' and verified_at=now() in Supabase. Only verified profiles are publicly readable. If a representative resubmits an approved profile, it returns to pending review and is hidden until reapproved.
+To enable these features, run the latest supabase.sql in the Supabase SQL Editor. If the original profile table already exists, the idempotent ALTER TABLE statements add the new opportunity columns without deleting existing profiles. The standalone supabase/migrations/20261128_team_opportunity_details.sql file contains only the detailed-opportunity migration. Claims are stored in public.team_profiles with verification_status='pending'. Review a claim before setting verification_status='verified' and verified_at=now() in Supabase. Only verified profiles are publicly readable. If a representative resubmits an approved profile, it returns to pending review and is hidden until reapproved.
 
 ## Local development
 
@@ -51,7 +54,7 @@ Open http://localhost:3000.
 
 In the Supabase dashboard, open SQL Editor and run supabase.sql. This creates the teams table, row-level security policies, optional verified team profile submissions, and timestamp triggers.
 
-Then run supabase/seed_teams.sql to load the original curated map listings. The original seed set is a small regional subset used for map pins; it is not the global directory.
+Then run supabase/seed_teams.sql to load the original curated map listings. The original seed set is a small regional subset used for precise map pins; it is not the global directory. The homepage map also groups global records without coordinates into approximate state, province, or country clusters. These regional markers are clearly labeled and do not represent exact team addresses.
 
 Configure these environment variables in .env.local and in Vercel:
 
