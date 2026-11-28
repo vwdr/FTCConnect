@@ -423,21 +423,13 @@ export default function HomeClient({ initialTeams = [] }) {
             <a className="btn primary" href="/teams">Explore the FTC team directory</a>
           </div>
           <div className="directory-featured">
-            <h3>Featured team listings</h3>
-            {initialTeams.length ? (
-              <ul>
-                {initialTeams.slice(0, 8).map((team) => (
-                  <li key={team.id}>
-                    <a href={"/teams/" + encodeURIComponent(team.team_number)}>
-                      {team.name} <span>#{team.team_number}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>Team listings are temporarily unavailable. Please try the map again later.</p>
-            )}
-            <a className="directory-all-link" href="/teams">Browse all team listings</a>
+            <h3>Explore FTCConnect</h3>
+            <ul>
+              <li><a href="/teams">Search teams worldwide <span>By team number, school, and location</span></a></li>
+              <li><a href="/teams/regions">Browse regions <span>Countries, states, and provinces</span></a></li>
+              <li><a href="/community">Find community opportunities <span>Recruitment, mentors, sponsors, and collaboration</span></a></li>
+            </ul>
+            <a className="directory-all-link" href="/about">How FTCConnect works</a>
           </div>
         </section>
 
