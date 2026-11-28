@@ -537,7 +537,7 @@ export default function HomeClient({ initialTeams = [] }) {
               />
             </div>
             <div className="field">
-              <label htmlFor="team-location">Meeting Location</label>
+              <label htmlFor="team-location">Public team meeting location</label>
               <div
                 className="autocomplete"
                 ref={autocompleteRef}
@@ -563,6 +563,7 @@ export default function HomeClient({ initialTeams = [] }) {
                   aria-controls="address-suggestions"
                   required
                 />
+                <p className="field-hint">Use a school or public venue address, never a student's home address.</p>
                 <button
                   className="clear-btn"
                   type="button"
@@ -616,6 +617,7 @@ export default function HomeClient({ initialTeams = [] }) {
                 onChange={handleInputChange}
                 required
               />
+              <p className="field-hint">Use only team-managed public contact channels. Do not enter students' personal email addresses or phone numbers.</p>
             </div>
             <div className="field full">
               <label htmlFor="team-description">Description</label>
