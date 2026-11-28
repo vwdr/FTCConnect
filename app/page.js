@@ -6,7 +6,7 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 export const revalidate = 3600;
 
 export const metadata = {
-  title: "Discover FIRST Tech Challenge Teams Worldwide",
+  title: "FTCConnect | FIRST Tech Challenge Team Directory & Community",
   description:
     "Search FIRST Tech Challenge teams around the world, explore public team profiles, and connect through team-published recruitment, mentorship, sponsorship, and collaboration opportunities.",
   alternates: { canonical: "/" },
