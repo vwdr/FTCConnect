@@ -80,7 +80,7 @@ export default async function TeamProfilePage({ params }) {
 
   const { team, publicProfile } = result;
   const location = getTeamLocation(team);
-  const website = publicProfile?.website_url || team.website || team.apply_link || "";
+  const website = publicProfile?.website_url || team.website || (!team.user_id ? team.apply_link : "") || "";
   const publicEmail = publicProfile?.public_email || "";
   const websiteUrl = getSafeTeamUrl(website);
   const contactFormUrl = getSafeTeamUrl(publicProfile?.contact_form_url);
