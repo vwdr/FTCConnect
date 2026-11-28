@@ -3,40 +3,38 @@ import { notFound } from "next/navigation";
 import {
   getPublicTeamByNumber,
   getSafeTeamUrl,
-  getTeamAddressParts,
-  getTeamCity,
   getTeamLocation,
-  getTeamState,
-  slugifyLocation,
+  getVerifiedTeamProfile,
 } from "@/lib/publicTeams";
-import { SEO_NEW_JERSEY_CITY_SLUGS } from "@/lib/locationSeo";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 3600;
 
-async function getTeam(params) {
+async function getProfile(params) {
   const { teamNumber } = await params;
-  return getPublicTeamByNumber(teamNumber);
+  const team = await getPublicTeamByNumber(teamNumber);
+  if (!team) return null;
+  const publicProfile = await getVerifiedTeamProfile(teamNumber);
+  return { team, publicProfile };
 }
 
 export async function generateMetadata({ params }) {
-  const team = await getTeam(params);
-
-  if (!team) {
+  const result = await getProfile(params);
+  if (!result) {
     return {
       title: "FTC Team Not Found",
       robots: { index: false, follow: false },
     };
   }
 
-  const location = getTeamLocation(team.address);
+  const { team, publicProfile } = result;
+  const location = getTeamLocation(team);
   const description =
     team.name +
-    " is FIRST Tech Challenge robotics team #" +
+    " is FIRST Tech Challenge team #" +
     team.team_number +
-    ", based in " +
-    location +
-    ". Explore its public team profile, program description, and available links on FTCConnect.";
+    (location !== "Location not listed" ? " in " + location : "") +
+    ". Explore its school, sponsors, rookie year, official website, and team-published contact information on FTCConnect.";
 
   return {
     title: "FTC Team #" + team.team_number + ": " + team.name,
@@ -44,9 +42,9 @@ export async function generateMetadata({ params }) {
     alternates: {
       canonical: "/teams/" + encodeURIComponent(team.team_number),
     },
-    robots: team.user_id
-      ? { index: false, follow: true }
-      : { index: true, follow: true },
+    robots: team.isOfficialRecord || publicProfile
+      ? { index: true, follow: true }
+      : { index: false, follow: true },
     openGraph: {
       title: team.name + " (#" + team.team_number + ") | FTCConnect",
       description,
@@ -56,55 +54,53 @@ export async function generateMetadata({ params }) {
   };
 }
 
+function ExternalLink({ href, label }) {
+  const safeHref = getSafeTeamUrl(href);
+  if (!safeHref) return null;
+  return (
+    <a href={safeHref} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
+}
+
+function ContactLink({ href, label }) {
+  const safeHref = getSafeTeamUrl(href);
+  if (!safeHref) return null;
+  return (
+    <a href={safeHref} target="_blank" rel="noopener noreferrer">
+      {label}
+    </a>
+  );
+}
+
 export default async function TeamProfilePage({ params }) {
-  const team = await getTeam(params);
-  if (!team) notFound();
+  const result = await getProfile(params);
+  if (!result) notFound();
 
-  const location = getTeamLocation(team.address);
-  const city = getTeamCity(team.address);
-  const state = getTeamState(team.address);
-  const addressParts = getTeamAddressParts(team.address);
-  const teamUrl = getSafeTeamUrl(team.apply_link);
+  const { team, publicProfile } = result;
+  const location = getTeamLocation(team);
+  const website = publicProfile?.website_url || team.website || team.apply_link || "";
+  const publicEmail = publicProfile?.public_email || "";
+  const websiteUrl = getSafeTeamUrl(website);
+  const contactFormUrl = getSafeTeamUrl(publicProfile?.contact_form_url);
+  const socialLinks = [
+    ["Instagram", publicProfile?.instagram_url],
+    ["Facebook", publicProfile?.facebook_url],
+    ["YouTube", publicProfile?.youtube_url],
+    ["Discord", publicProfile?.discord_url],
+    ["GitHub", publicProfile?.github_url],
+    ["CAD / robot portfolio", publicProfile?.cad_url],
+  ].filter(([, url]) => getSafeTeamUrl(url));
+
+  const recruitmentLabel = {
+    accepting: "Accepting new members",
+    not_accepting: "Not currently recruiting",
+    ask_first: "Contact the team to ask",
+    not_listed: "Recruitment status not listed",
+  }[publicProfile?.recruitment_status || "not_listed"];
+
   const pageUrl = SITE_URL + "/teams/" + encodeURIComponent(team.team_number);
-  const citySlug = slugifyLocation(city);
-  const hasCityDirectory =
-    state === "New Jersey" && SEO_NEW_JERSEY_CITY_SLUGS.includes(citySlug);
-
-  const breadcrumbItems = [
-    { "@type": "ListItem", position: 1, name: "FTCConnect", item: SITE_URL },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "FTC Team Directory",
-      item: SITE_URL + "/teams",
-    },
-  ];
-
-  if (state === "New Jersey") {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: breadcrumbItems.length + 1,
-      name: "New Jersey",
-      item: SITE_URL + "/teams/new-jersey",
-    });
-  }
-
-  if (hasCityDirectory) {
-    breadcrumbItems.push({
-      "@type": "ListItem",
-      position: breadcrumbItems.length + 1,
-      name: city,
-      item: SITE_URL + "/teams/new-jersey/" + citySlug,
-    });
-  }
-
-  breadcrumbItems.push({
-    "@type": "ListItem",
-    position: breadcrumbItems.length + 1,
-    name: team.name + " (Team #" + team.team_number + ")",
-    item: pageUrl,
-  });
-
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -114,18 +110,34 @@ export default async function TeamProfilePage({ params }) {
         identifier: team.team_number,
         description: team.description,
         url: pageUrl,
-        address: {
-          "@type": "PostalAddress",
-          ...(addressParts.city ? { addressLocality: addressParts.city } : {}),
-          ...(addressParts.state ? { addressRegion: addressParts.state } : {}),
-          ...(addressParts.postalCode ? { postalCode: addressParts.postalCode } : {}),
-          addressCountry: "US",
-        },
-        ...(teamUrl ? { sameAs: [teamUrl] } : {}),
+        ...(location !== "Location not listed"
+          ? {
+              address: {
+                "@type": "PostalAddress",
+                ...(team.city ? { addressLocality: team.city } : {}),
+                ...(team.state ? { addressRegion: team.state } : {}),
+                ...(team.country ? { addressCountry: team.country } : {}),
+              },
+            }
+          : {}),
+        ...(websiteUrl ? { sameAs: [websiteUrl] } : {}),
+        ...(publicEmail
+          ? {
+              contactPoint: {
+                "@type": "ContactPoint",
+                contactType: "team inquiries",
+                email: publicEmail,
+              },
+            }
+          : {}),
       },
       {
         "@type": "BreadcrumbList",
-        itemListElement: breadcrumbItems,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "FTCConnect", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "Global Team Directory", item: SITE_URL + "/teams" },
+          { "@type": "ListItem", position: 3, name: team.name + " (#" + team.team_number + ")", item: pageUrl },
+        ],
       },
     ],
   };
@@ -142,20 +154,8 @@ export default async function TeamProfilePage({ params }) {
       <nav className="directory-breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">FTCConnect</Link>
         <span aria-hidden="true">/</span>
-        <Link href="/teams">FTC Team Directory</Link>
+        <Link href="/teams">Global Team Directory</Link>
         <span aria-hidden="true">/</span>
-        {state === "New Jersey" ? (
-          <>
-            <Link href="/teams/new-jersey">New Jersey</Link>
-            <span aria-hidden="true">/</span>
-          </>
-        ) : null}
-        {hasCityDirectory ? (
-          <>
-            <Link href={"/teams/new-jersey/" + citySlug}>{city}</Link>
-            <span aria-hidden="true">/</span>
-          </>
-        ) : null}
         <span>Team #{team.team_number}</span>
       </nav>
 
@@ -164,47 +164,97 @@ export default async function TeamProfilePage({ params }) {
         <h1>{team.name}</h1>
         <p className="team-profile-number">Team #{team.team_number}</p>
         <p className="team-location">{location}</p>
+        {team.schoolName ? <p className="global-team-school">{team.schoolName}</p> : null}
+        <p className="directory-count">
+          {team.isOfficialRecord ? "Public FTCScout team record" : "Community-submitted listing"}
+        </p>
       </header>
 
-      <section className="team-profile-card" aria-labelledby="about-team-heading">
-        <h2 id="about-team-heading">About {team.name}</h2>
-        <p>{team.description}</p>
-        {teamUrl ? (
-          <a
-            className="btn primary"
-            href={teamUrl}
-            target="_blank"
-            rel={team.user_id ? "ugc nofollow noopener noreferrer" : "noopener noreferrer"}
-          >
-            Visit team website or public profile
+      <section className="team-profile-card" aria-labelledby="team-details-heading">
+        <h2 id="team-details-heading">Team details</h2>
+        {team.description ? <p>{team.description}</p> : null}
+        <dl className="team-detail-list">
+          {team.schoolName ? <div><dt>School / organization</dt><dd>{team.schoolName}</dd></div> : null}
+          {team.rookieYear ? <div><dt>Rookie year</dt><dd>{team.rookieYear}</dd></div> : null}
+          {team.activeSeasons?.length ? <div><dt>Recorded seasons</dt><dd>{team.activeSeasons.join(", ")}</dd></div> : null}
+          {team.sponsors?.length ? <div><dt>Listed sponsors</dt><dd>{team.sponsors.join(", ")}</dd></div> : null}
+          {team.sourceUpdatedAt ? <div><dt>Source record updated</dt><dd>{new Date(team.sourceUpdatedAt).toLocaleDateString("en-US")}</dd></div> : null}
+        </dl>
+        {websiteUrl ? (
+          <a className="btn primary" href={websiteUrl} target="_blank" rel="noopener noreferrer">
+            Visit team website
           </a>
+        ) : null}
+        {team.isOfficialRecord ? (
+          <p className="team-source-links">
+            <a href={"https://ftcscout.org/teams/" + encodeURIComponent(team.team_number)} target="_blank" rel="noopener noreferrer">
+              View team statistics and event history on FTCScout ↗
+            </a>
+          </p>
         ) : null}
       </section>
 
-      {!team.user_id ? (
-        <p className="data-source-note">
-          This public listing was initially compiled from FTCScout data on October 17, 2026.
-          Team details and season participation can change; confirm current information directly
-          with the team. <a href="https://ftcscout.org/" target="_blank" rel="noopener noreferrer">FTCScout</a>.
+      <section className="team-profile-card" aria-labelledby="team-contact-heading">
+        <div className="team-section-heading">
+          <div>
+            <p className="eyebrow">Team-published information</p>
+            <h2 id="team-contact-heading">Contact and opportunities</h2>
+          </div>
+          {publicProfile ? <span className="verified-profile-label">Verified team profile</span> : null}
+        </div>
+
+        {publicProfile ? (
+          <>
+            <p className="recruitment-status">{recruitmentLabel}</p>
+            {publicProfile.public_description ? <p>{publicProfile.public_description}</p> : null}
+            <div className="team-contact-actions">
+              {publicEmail ? <a className="btn primary" href={"mailto:" + publicEmail}>Email the team</a> : null}
+              {contactFormUrl ? <a className="btn ghost" href={contactFormUrl} target="_blank" rel="noopener noreferrer">Contact form</a> : null}
+            </div>
+            {socialLinks.length ? (
+              <ul className="team-social-links">
+                {socialLinks.map(([label, url]) => (
+                  <li key={label}><ExternalLink href={url} label={label} /></li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="team-opportunity-tags">
+              {publicProfile.seeking_mentors ? <span>Seeking mentors</span> : null}
+              {publicProfile.seeking_sponsors ? <span>Seeking sponsors</span> : null}
+              {publicProfile.open_to_collaboration ? <span>Open to collaboration</span> : null}
+            </div>
+            <p className="team-verified-date">
+              Team-shared information last verified {new Date(publicProfile.verified_at || publicProfile.updated_at).toLocaleDateString("en-US")}.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              No verified team-managed contact channels have been published yet. If you represent
+              this team, you can claim the profile and add an official contact email, website,
+              social links, recruitment status, and collaboration opportunities.
+            </p>
+            <Link className="btn primary" href={"/teams/" + encodeURIComponent(team.team_number) + "/claim"}>
+              Claim this team profile
+            </Link>
+          </>
+        )}
+        <p className="team-contact-safety">
+          FTCConnect only displays team contact details that an authorized team representative
+          submits for public use. Do not publish students' personal phone numbers or email addresses.
         </p>
-      ) : null}
+      </section>
 
       <div className="team-profile-navigation">
-        {state === "New Jersey" ? (
-          <Link className="directory-back-link" href="/teams/new-jersey">
-            Browse all New Jersey FTC teams
-          </Link>
-        ) : (
-          <Link className="directory-back-link" href="/teams">
-            Browse all FTC team listings
-          </Link>
-        )}
-        {hasCityDirectory ? (
-          <Link className="directory-back-link" href={"/teams/new-jersey/" + citySlug}>
-            Explore more FTC teams in {city}
-          </Link>
-        ) : null}
+        <Link className="directory-back-link" href="/teams">Browse the global team directory</Link>
+        <Link className="directory-back-link" href="/community">Explore community opportunities</Link>
       </div>
+
+      <p className="global-source-note">
+        Public team registration and competition details are sourced from FTCScout.
+        Team-submitted contact information is displayed only after manual verification.
+        FTCConnect is an independent community platform and is not affiliated with FIRST or FTCScout.
+      </p>
     </main>
   );
 }
