@@ -415,7 +415,7 @@ export default function HomeClient({ initialTeams = [] }) {
             <p>
               FTCConnect is a community-built directory that helps students, families, mentors,
               and coaches discover FIRST Tech Challenge (FTC) robotics teams and connect with
-              their local robotics community.
+              the global robotics community.
             </p>
             <p>
               Search teams by number, name, school, country, state, or province. Explore team profiles and find verified recruitment, mentorship, sponsorship, and collaboration opportunities.
