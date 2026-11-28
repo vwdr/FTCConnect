@@ -97,7 +97,7 @@ export default async function CommunityPage() {
       )}
       <section className="directory-section">
         <h2>Want your team to appear here?</h2>
-        <p>Claim your team's profile, add team-managed contact channels, and choose which opportunities you want to publish. Contact details remain private until verified.</p>
+        <p>Claim your team&apos;s profile, add team-managed contact channels, and choose which opportunities you want to publish. Contact details remain private until verified.</p>
         <Link className="btn primary" href="/teams">Find your team profile</Link>
       </section>
     </main>
