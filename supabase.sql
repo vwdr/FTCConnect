@@ -115,9 +115,9 @@ create policy "Authorized representatives can submit team profiles"
     and representative_attestation = true
   );
 
-create policy "Representatives can edit pending team profiles"
+create policy "Representatives can resubmit team profiles for review"
   on public.team_profiles for update to authenticated
-  using (auth.uid() = claimed_by and verification_status = 'pending')
+  using (auth.uid() = claimed_by and verification_status in ('pending', 'verified'))
   with check (
     auth.uid() = claimed_by
     and verification_status = 'pending'
