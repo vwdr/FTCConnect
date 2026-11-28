@@ -148,7 +148,7 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
       const number = escapeHtml(team.team_number || "");
       const description = escapeHtml(team.description);
       const address = escapeHtml(team.address);
-      const rawContact = String(team.apply_link || "").trim();
+      const rawContact = team.user_id ? "" : String(team.apply_link || "").trim();
       const normalizedContact = normalizeUrl(rawContact);
       const safeContactUrl = normalizedContact ? escapeHtml(normalizedContact) : null;
       const safeContact = escapeHtml(rawContact);
@@ -160,7 +160,7 @@ export default function TeamMap({ teams = [], userLocation, userRadiusMiles = 15
           const linkRel = team.user_id
             ? "ugc nofollow noopener noreferrer"
             : "noopener noreferrer";
-          contactMarkup = `<a href="${safeContactUrl}" target="_blank" rel="${linkRel}" style="color: ${accent}; font-weight: 600;">Application link</a>`;
+          contactMarkup = `<a href="${safeContactUrl}" target="_blank" rel="${linkRel}" style="color: ${accent}; font-weight: 600;">Team website or public link</a>`;
         } else if (isEmail(rawContact)) {
           contactMarkup = `<a href="mailto:${escapeHtml(rawContact)}" style="color: ${accent}; font-weight: 600;">Email team</a>`;
         } else if (isPhoneLike(rawContact)) {
