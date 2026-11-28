@@ -3,6 +3,7 @@ import {
   getDirectoryRegionGroups,
   getDirectoryTeams,
   getTeamPlace,
+  getSafeTeamUrl,
   getVerifiedTeamProfiles,
 } from "@/lib/publicTeams";
 
@@ -23,6 +24,8 @@ function publicTeam(team, profile) {
     rookieYear: team.rookieYear || null,
     source: team.source || "Community listing",
     isOfficialRecord: Boolean(team.isOfficialRecord),
+    publicEmail: /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profile?.public_email || "") ? profile.public_email : "",
+    contactFormUrl: getSafeTeamUrl(profile?.contact_form_url),
     recruitmentStatus: profile?.recruitment_status || "not_listed",
     seekingMentors: Boolean(profile?.seeking_mentors),
     seekingSponsors: Boolean(profile?.seeking_sponsors),
