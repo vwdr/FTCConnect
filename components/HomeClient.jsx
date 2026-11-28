@@ -40,9 +40,12 @@ const geocodeAddress = async (address) => {
   };
 };
 
-export default function HomeClient({ initialTeams = [] }) {
+export default function HomeClient({ initialTeams = [], initialMapPoints = [], initialMapSummary = null }) {
   const [teams, setTeams] = useState(initialTeams);
-  const [mapStatus, setMapStatus] = useState("Explore mapped FTC teams and search the global directory.");
+  const [mapPoints, setMapPoints] = useState(initialMapPoints);
+  const [mapStatus, setMapStatus] = useState(
+    initialMapSummary?.message || "Loading global team locations…"
+  );
   const [userLocation, setUserLocation] = useState(null);
   const [showLinkModal, setShowLinkModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -62,11 +65,9 @@ export default function HomeClient({ initialTeams = [] }) {
 
   const fetchTeams = useCallback(async () => {
     if (!supabase) {
-      setMapStatus("Supabase is not configured. Add env vars to enable data.");
       setTeams([]);
       return;
     }
-    setMapStatus("Loading teams...");
     const { data, error } = await supabase
       .from("teams")
       .select(
@@ -76,33 +77,41 @@ export default function HomeClient({ initialTeams = [] }) {
 
     if (error) {
       console.error(error);
-      setMapStatus("Unable to load teams right now.");
       setTeams([]);
       return;
     }
 
     // Hide a seeded (unowned) listing once the real team has linked itself.
     const claimedNumbers = new Set(
-      (data || []).filter((team) => team.user_id).map((team) => team.team_number)
+      (data || []).filter((team) => team.user_id).map((team) => String(team.team_number))
     );
     const normalized = (data || [])
-      .filter((team) => team.user_id || !claimedNumbers.has(team.team_number))
+      .filter((team) => team.user_id || !claimedNumbers.has(String(team.team_number)))
       .map((team) => ({
         ...team,
-        lat: Number(team.lat),
-        lng: Number(team.lng),
+        lat: team.lat == null || team.lat === "" ? null : Number(team.lat),
+        lng: team.lng == null || team.lng === "" ? null : Number(team.lng),
       }));
     setTeams(normalized);
-    setMapStatus(
-      normalized.length
-        ? `Showing ${normalized.length} teams with mapped locations. Search the global directory for more.`
-        : "No mapped teams listed yet. Search the global directory for teams worldwide."
-    );
-  }, [supabase]);
+  }, []);
+
+  const fetchMapPoints = useCallback(async () => {
+    try {
+      const response = await fetch("/api/map/teams", { cache: "no-store" });
+      if (!response.ok) throw new Error("The global map could not be refreshed.");
+      const data = await response.json();
+      setMapPoints(data.points || []);
+      setMapStatus(data.summary?.message || "Global team locations updated.");
+    } catch (error) {
+      console.error("FTCConnect map refresh failed:", error);
+      setMapStatus("The global map could not be refreshed. Showing the latest available locations.");
+    }
+  }, []);
 
   useEffect(() => {
     fetchTeams();
-  }, [fetchTeams, supabase]);
+    fetchMapPoints();
+  }, [fetchTeams, fetchMapPoints]);
 
   useEffect(() => {
     if (!supabase) {
@@ -337,7 +346,7 @@ export default function HomeClient({ initialTeams = [] }) {
         throw new Error(error.message);
       }
 
-      await fetchTeams();
+      await Promise.all([fetchTeams(), fetchMapPoints()]);
       setFormStatus("Team added!");
       setFormData(EMPTY_FORM);
       setShowLinkModal(false);
@@ -362,8 +371,9 @@ export default function HomeClient({ initialTeams = [] }) {
       setMapStatus("Unable to delete this team right now.");
       return;
     }
-    setMapStatus("Team removed.");
     fetchTeams();
+    fetchMapPoints();
+    setMapStatus("Team removed.");
   };
 
   const isSignedIn = Boolean(session);
@@ -394,7 +404,7 @@ export default function HomeClient({ initialTeams = [] }) {
         </header>
 
         <section className="map-wrap" aria-label="FTC team map">
-          <Map teams={teams} userLocation={userLocation} userRadiusMiles={15} />
+          <Map teams={mapPoints} userLocation={userLocation} userRadiusMiles={15} />
           <div className="map-overlay">{mapStatus}</div>
         </section>
 
