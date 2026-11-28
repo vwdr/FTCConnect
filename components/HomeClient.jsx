@@ -473,6 +473,10 @@ export default function HomeClient({ initialTeams = [] }) {
           FTCConnect is an independent community directory and is not an official FIRST website
           or affiliated with FIRST.
         </p>
+        <p className="site-footer-links">
+          <a href="/about">About FTCConnect and its data sources</a>
+          <a href="/teams">Browse the FTC team directory</a>
+        </p>
 
         {isSignedIn ? (
           <section className="my-teams" aria-label="Your teams">
