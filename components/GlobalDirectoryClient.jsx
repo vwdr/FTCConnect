@@ -43,7 +43,7 @@ export default function GlobalDirectoryClient({
   useEffect(() => {
     if (skipFirstRequest.current) {
       skipFirstRequest.current = false;
-      return undefined;
+      if (initialTeams.length) return undefined;
     }
 
     const controller = new AbortController();
@@ -244,7 +244,7 @@ export default function GlobalDirectoryClient({
       </section>
 
       <p className="global-source-note">
-        Team registration and competition information is sourced from FTCScout's public API.
+        Team registration and competition information is sourced from <a href="https://ftcscout.org/" target="_blank" rel="noopener noreferrer">FTCScout</a>.
         Team websites and contact details may change; confirm information with the team.
         FTCConnect is independent and is not affiliated with FIRST or FTCScout.
         {sourceAvailable ? " Public team records are refreshed periodically." : " The global data source is temporarily unavailable; displayed results may be limited."}
