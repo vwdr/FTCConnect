@@ -40,8 +40,9 @@ export async function GET(request) {
   const officialCount = teams.filter((team) => team.isOfficialRecord).length;
 
   let filtered = teams.filter((team) => {
-    const teamCountry = String(team.country || "").toLowerCase();
-    const teamState = String(team.state || "").toLowerCase();
+    const place = getTeamPlace(team);
+    const teamCountry = String(place.country || "").toLowerCase();
+    const teamState = String(place.state || "").toLowerCase();
 
     if (country && teamCountry !== country) return false;
     if (state && teamState !== state) return false;
@@ -51,9 +52,9 @@ export async function GET(request) {
       team.team_number,
       team.name,
       team.schoolName,
-      team.city,
-      team.state,
-      team.country,
+      place.city,
+      place.state,
+      place.country,
       team.address,
       ...(team.sponsors || []),
     ]
@@ -84,7 +85,7 @@ export async function GET(request) {
     count: group.teams.length,
   }));
   const countries = Array.from(
-    new Set(teams.map((team) => String(team.country || "").trim()).filter(Boolean))
+    new Set(teams.map((team) => getTeamPlace(team).country).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b));
 
   const start = (page - 1) * pageSize;
